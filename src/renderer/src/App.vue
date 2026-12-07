@@ -3,13 +3,20 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import type { ItemCopiadoPayload } from '@compartilhado/ipc'
 import { NOME_JOGO } from '@compartilhado/jogo'
 import CartaoItem from './componentes/CartaoItem.vue'
+import PainelPrecos from './componentes/PainelPrecos.vue'
 
 const copiado = ref<ItemCopiadoPayload | null>(null)
 const falha = ref<string | null>(null)
+// Muda a cada item copiado e recria o painel de preços, o que descarta a busca do item anterior.
+const numeroCopia = ref(0)
+// Com filtros na tela os mods já aparecem neles, e o cartão do item não repete a lista.
+const temFiltros = ref(false)
 
 window.overlay.aoCopiarItem((payload) => {
     copiado.value = payload
     falha.value = null
+    temFiltros.value = false
+    numeroCopia.value++
 })
 
 window.overlay.aoFalharItem(({ motivo }) => {
@@ -41,7 +48,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', fecharComEsc))
             <p v-if="falha" class="mensagem mensagem-erro">{{ falha }}</p>
 
             <template v-else-if="copiado">
-                <CartaoItem v-if="copiado.item" :item="copiado.item" />
+                <template v-if="copiado.item">
+                    <CartaoItem :item="copiado.item" :mostrar-modificadores="!temFiltros" />
+                    <PainelPrecos
+                        :key="numeroCopia"
+                        :jogo="copiado.jogo"
+                        :item="copiado.item"
+                        @filtros-prontos="(quantidade) => (temFiltros = quantidade > 0)"
+                    />
+                </template>
                 <p v-else class="mensagem mensagem-erro">{{ copiado.erroLeitura }}</p>
 
                 <details class="texto-bruto">

@@ -4,7 +4,10 @@ import type { Jogo } from './jogo'
 export const Canal = {
     ItemCopiado: 'item:copiado',
     ItemFalhou: 'item:falhou',
-    OcultarOverlay: 'overlay:ocultar'
+    OcultarOverlay: 'overlay:ocultar',
+    PrepararConsulta: 'trade:preparar',
+    BuscarPrecos: 'trade:buscar',
+    AbrirNoSite: 'trade:abrir-site'
 } as const
 
 export interface ItemCopiadoPayload {

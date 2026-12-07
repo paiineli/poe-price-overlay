@@ -31,11 +31,14 @@ resources/           ícones
 
 Fluxo: `atalho → jogoEmFoco → copiarItemSobCursor → lerItem → enviarParaOverlay → App.vue`.
 
+Preço: `PainelPrecos.vue → prepararConsulta (filtros sugeridos) → buscarPrecos → search + fetch do trade`.
+O que monta a busca (`compartilhado/trade`) é puro e testado. O que fala com a rede fica em `main/trade`.
+
 ## Fases
 
 1. Esqueleto, atalho global e captura do item. **Feito.**
 2. Leitor do texto do item para os dois jogos. **Feito.**
-3. Busca no trade (`/api/trade` no PoE 1, `/api/trade2` no PoE 2) e lista de preços.
+3. Busca no trade (`/api/trade` no PoE 1, `/api/trade2` no PoE 2) e lista de preços. **Feito.**
 4. Preço de moeda, runa e carta pelo poe.ninja.
 5. Configurações, instalador e atualização automática pelo GitHub Releases.
 
@@ -77,6 +80,20 @@ realmente não cabem. Três nunca.
 - **Bloco em que toda linha termina com ponto é instrução de uso** e sai.
 - **Todo bug de leitura vira teste.** O texto copiado entra em `test/itens/<jogo>/` e ganha
   um caso em `test/ler-item.test.ts`.
+
+## Trade
+
+- **Erro previsível volta como `Resultado`** (`compartilhado/resultado.ts`), com a mensagem pronta para
+  a tela. Limite atingido, API fora e busca recusada são previsíveis. Bug de código continua estourando.
+- **Limite lido dos cabeçalhos `X-Rate-Limit-Ip`** a cada resposta, por política (busca, fetch, dados).
+  Espera curta é absorvida, acima de 10s vira mensagem. Nunca tentar de novo antes do `Retry-After`.
+- **Filtro começa com 90% do valor.** Implícito, encantamento e craftado começam desligados.
+- **Único busca pelo nome**, sem filtro de mod.
+- **Cache de stats, bases e ligas por 24h** em `%APPDATA%/PoE Price Overlay/cache`. Cache vencido
+  ainda serve quando a API falha.
+- **O overlay só abre endereço de `https://www.pathofexile.com/`.** O main confere antes do `openExternal`.
+- **Objeto reativo do Vue não passa no IPC.** Usar `paraIpc` antes de `invoke`.
+- `EXEMPLO_AO_ABRIR=poe1` abre o item de exemplo na subida, só fora do app empacotado.
 
 ## Módulos nativos
 

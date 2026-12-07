@@ -1,0 +1,60 @@
+import type { Item } from '@compartilhado/item'
+import type { Jogo } from '@compartilhado/jogo'
+import { falha, sucesso, type Resultado } from '@compartilhado/resultado'
+import {
+    montarConsulta,
+    resolverBase,
+    sugerirFiltros,
+    type Anuncio,
+    type ConsultaPreparada,
+    type PedidoBusca,
+    type ResultadoBusca
+} from '@compartilhado/trade'
+import { ANUNCIOS_POR_FETCH, buscarAnuncios, enderecoSite, ErroTrade, pesquisar, type RespostaFetch } from './cliente-trade'
+import { carregarDadosTrade } from './dados-trade'
+import { LimiteAtingido } from './limite-requisicoes'
+
+export async function prepararConsulta(jogo: Jogo, item: Item): Promise<Resultado<ConsultaPreparada>> {
+    return tratarErros(async () => {
+        const dados = await carregarDadosTrade(jogo)
+        return { liga: dados.liga, filtros: sugerirFiltros(item, dados.indiceStats) }
+    })
+}
+
+export async function buscarPrecos(pedido: PedidoBusca): Promise<Resultado<ResultadoBusca>> {
+    return tratarErros(async () => {
+        const dados = await carregarDadosTrade(pedido.jogo)
+        const base = resolverBase(pedido.item, dados.bases)
+        const consulta = montarConsulta(pedido.jogo, pedido.item, base, pedido.filtros)
+
+        const busca = await pesquisar(pedido.jogo, pedido.liga, consulta)
+        const ids = busca.result.slice(0, ANUNCIOS_POR_FETCH)
+        const anuncios = ids.length ? lerAnuncios(await buscarAnuncios(pedido.jogo, ids, busca.id)) : []
+
+        return { total: busca.total, anuncios, enderecoSite: enderecoSite(pedido.jogo, pedido.liga, busca.id) }
+    })
+}
+
+function lerAnuncios(resposta: RespostaFetch): Anuncio[] {
+    return resposta.result
+        .filter((anuncio) => anuncio !== null)
+        .map(({ id, listing }) => ({
+            id,
+            valor: listing.price?.amount ?? null,
+            moeda: listing.price?.currency ?? null,
+            vendedor: listing.account.name,
+            // O trade manda um objeto quando a conta está online e null quando não está.
+            online: Boolean(listing.account.online),
+            indexadoEm: listing.indexed
+        }))
+}
+
+// Só erro previsível vira mensagem de tela. Bug de código continua estourando.
+async function tratarErros<T>(executar: () => Promise<T>): Promise<Resultado<T>> {
+    try {
+        return sucesso(await executar())
+    } catch (erro) {
+        if (erro instanceof ErroTrade || erro instanceof LimiteAtingido) return falha(erro.message)
+        throw erro
+    }
+}

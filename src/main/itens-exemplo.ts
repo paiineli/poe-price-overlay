@@ -14,18 +14,17 @@ Requirements:
 Level: 62
 Str: 180
 --------
-Sockets: R-R-R-G-B B
+Sockets: R-R-G B
 --------
 Item Level: 86
 --------
 +10% to all Elemental Resistances (implicit)
 --------
-+112 to maximum Life
-+45% to Cold Resistance
-+38% to Lightning Resistance
++92 to maximum Life
++36% to Cold Resistance
++30% to Lightning Resistance
 +20% to Fire Resistance (crafted)
---------
-Shaper Item`,
+`,
 
     poe2: `Item Class: Rings
 Rarity: Rare

@@ -35,11 +35,22 @@ the copied text is split into blocks by the game's `--------` lines and read int
 - **every modifier keeps a template.** `+68 to maximum Life` becomes `+# to maximum Life` with `[68]`, the shape the trade api uses for its stats
 - **each test case is a copied item.** real items go into `test/itens/` as plain text files, one per item, so a reported bug becomes a test by pasting it
 
+**// the price check**
+
+the reader's output becomes a query for the official trade api, `/api/trade` for poe 1 and `/api/trade2` for poe 2. one search and one fetch per check, the ten cheapest online listings shown in the overlay.
+
+- **uniques are searched by name**, plus corruption, links and map tier where they apply. their numbers rarely move the price
+- **rares and magic items are searched by base and modifiers.** each modifier becomes a filter at 90% of its value, so one point of difference does not empty the search. filters can be toggled and tuned in the overlay, then searched again
+- **implicit and crafted modifiers start off.** the implicit comes with the base, and a crafted mod is something the buyer can put back on the bench
+- **rate limits are read, not guessed.** every response carries the current `X-Rate-Limit-Ip` rules and the client paces itself against them. a short wait is absorbed, a long one becomes a message on screen instead of a frozen window
+- **trade data is cached for a day** (stats, bases, leagues). when the api is down the last good copy is used, the app grows stale instead of going blank
+- **the league is picked on its own**, the current challenge league on pc. choosing another one comes with the settings screen
+
 **// roadmap**
 
 - [x] skeleton, global hotkey and item capture
 - [x] item reader for both games
-- [ ] trade search and price list
+- [x] trade search and price list
 - [ ] currency, rune and card prices from poe.ninja
 - [ ] settings, installer and auto update
 
@@ -55,7 +66,7 @@ npm run typecheck
 npm run build
 ```
 
-without the game open, the tray icon menu has a sample item for each game.
+without the game open, the tray icon menu has a sample item for each game. `EXEMPLO_AO_ABRIR=poe1 npm run dev` opens it on start.
 
 **// stack**
 

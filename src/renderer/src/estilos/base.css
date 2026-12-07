@@ -32,6 +32,16 @@ button {
     cursor: pointer;
 }
 
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: var(--borda-forte) padding-box;
+}
+
 :focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--destaque) 45%, transparent);

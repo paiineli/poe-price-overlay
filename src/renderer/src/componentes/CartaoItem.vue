@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import type { Item, Modificador, OrigemModificador } from '@compartilhado/item'
 
-const props = defineProps<{ item: Item }>()
+const props = defineProps<{ item: Item; mostrarModificadores: boolean }>()
 
 const CLASSE_RARIDADE: Partial<Record<Item['raridade'], string>> = {
     Magic: 'raridade-magico',
@@ -62,14 +62,14 @@ function ehDaBase(mod: Modificador): boolean {
             <li v-if="item.corrompido" class="fato fato-corrompido">corrompido</li>
         </ul>
 
-        <ul v-if="modificadoresBase.length" class="modificadores modificadores-base">
+        <ul v-if="mostrarModificadores && modificadoresBase.length" class="modificadores modificadores-base">
             <li v-for="(mod, indice) in modificadoresBase" :key="indice" class="modificador">
                 {{ mod.texto }}
                 <span v-if="ROTULO_ORIGEM[mod.origem]" class="modificador-origem">{{ ROTULO_ORIGEM[mod.origem] }}</span>
             </li>
         </ul>
 
-        <ul v-if="modificadoresAdicionados.length" class="modificadores">
+        <ul v-if="mostrarModificadores && modificadoresAdicionados.length" class="modificadores">
             <li v-for="(mod, indice) in modificadoresAdicionados" :key="indice" class="modificador">
                 {{ mod.texto }}
                 <span v-if="ROTULO_ORIGEM[mod.origem]" class="modificador-origem">{{ ROTULO_ORIGEM[mod.origem] }}</span>

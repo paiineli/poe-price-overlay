@@ -2,10 +2,12 @@ import { join } from 'node:path'
 import { BrowserWindow, screen } from 'electron'
 
 const LARGURA = 400
-const ALTURA = 520
+const ALTURA = 600
 const DISTANCIA_CURSOR = 24
 
 let janela: BrowserWindow | null = null
+// Mensagem enviada antes da tela carregar se perde. Todo envio espera esta promessa.
+let telaPronta: Promise<void> = Promise.resolve()
 
 export function criarOverlay(): void {
     janela = new BrowserWindow({
@@ -29,6 +31,9 @@ export function criarOverlay(): void {
 
     // Clicou de volta no jogo, o overlay some.
     janela.on('blur', () => janela?.hide())
+
+    const webContents = janela.webContents
+    telaPronta = new Promise((resolve) => webContents.once('did-finish-load', () => resolve()))
 
     if (process.env['ELECTRON_RENDERER_URL']) {
         janela.loadURL(process.env['ELECTRON_RENDERER_URL'])
@@ -59,6 +64,7 @@ export function ocultarOverlay(): void {
     janela?.hide()
 }
 
-export function enviarParaOverlay(canal: string, payload: unknown): void {
+export async function enviarParaOverlay(canal: string, payload: unknown): Promise<void> {
+    await telaPronta
     janela?.webContents.send(canal, payload)
 }
