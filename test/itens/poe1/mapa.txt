@@ -1,0 +1,17 @@
+Item Class: Maps
+Rarity: Rare
+Grim Cell
+Crimson Temple Map
+--------
+Map Tier: 16
+Item Quantity: +74% (augmented)
+Item Rarity: +41% (augmented)
+Monster Pack Size: +27% (augmented)
+Quality: +20% (augmented)
+--------
+Item Level: 83
+--------
+Monsters have 60% increased Area of Effect
+Players have -11% to all maximum Resistances
+--------
+Travel to this Map by using it in a personal Map Device. Maps can only be used once.

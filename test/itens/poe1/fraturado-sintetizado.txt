@@ -1,0 +1,22 @@
+Item Class: Amulets
+Rarity: Rare
+Morbid Charm
+Onyx Amulet
+--------
+Requirements:
+Level: 56
+--------
+Item Level: 84
+--------
++16 to all Attributes (implicit)
+--------
++1 to Level of all Skill Gems (fractured)
++87 to maximum Life
+--------
+Unidentified
+--------
+Synthesised Item
+--------
+Fractured Item
+--------
+Note: ~b/o 50 chaos

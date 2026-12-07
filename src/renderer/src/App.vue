@@ -1,122 +1,153 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import type { ItemCopiadoPayload } from '@compartilhado/ipc'
+import { NOME_JOGO } from '@compartilhado/jogo'
+import CartaoItem from './componentes/CartaoItem.vue'
 
-// Phase 1: the overlay only shows the raw item text. Parsing and prices come in the next phases.
-const itemText = ref<string | null>(null)
-const error = ref<string | null>(null)
+const copiado = ref<ItemCopiadoPayload | null>(null)
+const falha = ref<string | null>(null)
 
-window.overlay.onItemCopied(({ text }) => {
-  itemText.value = text
-  error.value = null
+window.overlay.aoCopiarItem((payload) => {
+    copiado.value = payload
+    falha.value = null
 })
 
-window.overlay.onItemFailed(({ reason }) => {
-  itemText.value = null
-  error.value = reason
+window.overlay.aoFalharItem(({ motivo }) => {
+    copiado.value = null
+    falha.value = motivo
 })
 
-function close(): void {
-  window.overlay.hide()
+function fechar(): void {
+    window.overlay.ocultar()
 }
 
-function closeOnEscape(event: KeyboardEvent): void {
-  if (event.key === 'Escape') close()
+function fecharComEsc(evento: KeyboardEvent): void {
+    if (evento.key === 'Escape') fechar()
 }
 
-onMounted(() => window.addEventListener('keydown', closeOnEscape))
-onBeforeUnmount(() => window.removeEventListener('keydown', closeOnEscape))
+onMounted(() => window.addEventListener('keydown', fecharComEsc))
+onBeforeUnmount(() => window.removeEventListener('keydown', fecharComEsc))
 </script>
 
 <template>
-  <main class="panel">
-    <header class="panel-header">
-      <span class="brand">poe price<span class="brand-dot">.</span></span>
-      <button type="button" class="close-button" aria-label="Close" @click="close">Esc</button>
-    </header>
+    <main class="painel">
+        <header class="painel-topo">
+            <span class="marca">poe price<span class="marca-ponto">.</span></span>
+            <span v-if="copiado" class="jogo">{{ NOME_JOGO[copiado.jogo] }}</span>
+            <button type="button" class="botao-fechar" aria-label="Fechar" @click="fechar">esc</button>
+        </header>
 
-    <section class="panel-body">
-      <p v-if="error" class="error-message">{{ error }}</p>
-      <pre v-else-if="itemText" class="item-text">{{ itemText }}</pre>
-      <p v-else class="empty">Hover an item in game and press Ctrl+D.</p>
-    </section>
-  </main>
+        <section class="painel-corpo">
+            <p v-if="falha" class="mensagem mensagem-erro">{{ falha }}</p>
+
+            <template v-else-if="copiado">
+                <CartaoItem v-if="copiado.item" :item="copiado.item" />
+                <p v-else class="mensagem mensagem-erro">{{ copiado.erroLeitura }}</p>
+
+                <details class="texto-bruto">
+                    <summary>texto copiado</summary>
+                    <pre class="texto-bruto-conteudo">{{ copiado.texto }}</pre>
+                </details>
+            </template>
+
+            <p v-else class="mensagem">Passe o mouse sobre um item no jogo e aperte Ctrl+D.</p>
+        </section>
+    </main>
 </template>
 
 <style scoped>
-.panel {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  background: var(--bg);
-  overflow: hidden;
+.painel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 1px solid var(--borda-forte);
+    border-radius: var(--raio);
+    background: var(--fundo);
+    overflow: hidden;
 }
 
-.panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
-  /* Lets the window be dragged by its header. */
-  -webkit-app-region: drag;
+.painel-topo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--borda);
+    /* O topo arrasta a janela, e o botão dentro dele sai dessa regra. */
+    -webkit-app-region: drag;
 }
 
-.brand {
-  font-family: var(--font-heading);
-  font-size: 1rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+.marca {
+    font-family: var(--fonte-titulo);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
 }
 
-.brand-dot {
-  color: var(--accent);
+.marca-ponto {
+    color: var(--destaque);
 }
 
-.close-button {
-  -webkit-app-region: no-drag;
-  padding: 4px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  transition: color var(--transition), border-color var(--transition);
+.jogo {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--destaque-suave);
+    color: var(--destaque-texto);
+    font-size: 0.6875rem;
+    font-weight: 600;
 }
 
-.close-button:hover {
-  color: var(--text);
-  border-color: var(--border-strong);
+.botao-fechar {
+    -webkit-app-region: no-drag;
+    margin-left: auto;
+    padding: 4px 10px;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-pequeno);
+    background: var(--superficie-2);
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+    transition: color var(--transicao), border-color var(--transicao);
 }
 
-.panel-body {
-  flex: 1;
-  padding: 16px;
-  overflow-y: auto;
+.botao-fechar:hover {
+    color: var(--texto);
+    border-color: var(--borda-forte);
 }
 
-.item-text {
-  margin: 0;
-  padding: 12px;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  white-space: pre-wrap;
-  user-select: text;
+.painel-corpo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    overflow-y: auto;
 }
 
-.empty {
-  margin: 0;
-  color: var(--text-muted);
+.mensagem {
+    margin: 0;
+    color: var(--texto-suave);
 }
 
-.error-message {
-  margin: 0;
-  padding: 12px;
-  border-radius: var(--radius-sm);
-  background: var(--danger-soft);
-  color: var(--danger);
+.mensagem-erro {
+    padding: 12px;
+    border-radius: var(--raio-pequeno);
+    background: var(--erro-suave);
+    color: var(--erro);
+}
+
+.texto-bruto summary {
+    font-size: 0.75rem;
+    color: var(--texto-suave);
+    cursor: pointer;
+}
+
+.texto-bruto-conteudo {
+    margin: 8px 0 0;
+    padding: 12px;
+    border-radius: var(--raio-pequeno);
+    background: var(--superficie);
+    font-family: var(--fonte-codigo);
+    font-size: 0.75rem;
+    white-space: pre-wrap;
+    user-select: text;
 }
 </style>

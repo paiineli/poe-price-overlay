@@ -1,0 +1,16 @@
+Item Class: Waystones
+Rarity: Rare
+Abyssal Gate
+Waystone (Tier 15)
+--------
+Waystone Tier: 15
+Revives Available: 0
+Item Quantity: +38% (augmented)
+Item Rarity: +22% (augmented)
+--------
+Item Level: 80
+--------
+Monsters deal 28% of Damage as Extra Fire
+Players are Cursed with Elemental Weakness
+--------
+Corrupted

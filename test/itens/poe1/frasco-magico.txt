@@ -1,0 +1,17 @@
+Item Class: Utility Flasks
+Rarity: Magic
+Alchemist's Quicksilver Flask of Adrenaline
+--------
+Lasts 4.80 Seconds
+Consumes 30 of 60 Charges on use
+Currently has 60 Charges
+--------
+Requirements:
+Level: 68
+--------
+Item Level: 84
+--------
+25% increased effect
+25% increased Movement Speed during Effect
+--------
+Right click to drink. Can only hold charges while in belt. Refills as you kill monsters.

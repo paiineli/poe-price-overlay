@@ -1,0 +1,22 @@
+Item Class: Body Armours
+Rarity: Rare
+Doom Shell
+Advanced Plate Vest
+--------
+Quality: +20% (augmented)
+Armour: 512 (augmented)
+--------
+Requires: Level 65, 86 (augmented) Str
+--------
+Sockets: S S
+--------
+Item Level: 81
+--------
++12% to all Elemental Resistances (rune)
+--------
++102 to maximum Life
+54% increased Armour
++38% to Cold Resistance
+Regenerate 12.5 Life per second (desecrated)
+--------
+Corrupted

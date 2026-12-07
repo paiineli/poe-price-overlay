@@ -1,0 +1,15 @@
+Item Class: Rings
+Rarity: Unique
+Andvarius
+Gold Ring
+--------
+Requires: Level 8
+--------
+Item Level: 70
+--------
+6% increased Rarity of Items found (implicit)
+--------
+92% increased Rarity of Items found
+-12% to all Elemental Resistances
+--------
+"The rich have gold, the poor have only their luck."

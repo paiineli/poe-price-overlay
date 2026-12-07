@@ -1,0 +1,98 @@
+# CLAUDE.md — PoE Price Overlay
+
+> Instruções deste projeto. Em conflito com qualquer convenção externa, a **consistência
+> interna daqui vence**. Sempre responder em **PT-BR**. A referência de padrão é o
+> repositório `paiineli/lawllit`: na dúvida, fazer como ele faz.
+>
+> Projeto pessoal do Lucas. Não é código corporativo e não segue processo de chamado,
+> branch ou Pull Request de empresa nenhuma.
+
+## O que é
+
+Overlay de consulta de preço para Path of Exile 1 e 2. Com o jogo em foco, `Ctrl+D` manda
+um `Ctrl+C` ao jogo, lê o texto do item na área de transferência e abre uma janela ao lado
+do cursor. O jogo é detectado pelo título da janela (`Path of Exile` ou `Path of Exile 2`).
+
+O PoE 1 é testado primeiro porque o PoE 2 só fica gratuito em 11/12/2026. Tudo que muda
+entre os dois jogos recebe o `Jogo` como parâmetro.
+
+## Estrutura
+
+```
+src/main/            processo principal: atalhos, cópia do item, janela do jogo, overlay, bandeja
+src/preload/         ponte entre main e tela, expõe só window.overlay
+src/renderer/        tela em Vue 3
+src/compartilhado/   o que main e tela usam: jogo, canais de IPC, leitor de item
+test/itens/          um .txt por item copiado do jogo, separado por poe1/ e poe2/
+resources/           ícones
+```
+
+`main`, `preload` e `renderer` ficam com esse nome porque é a convenção do electron-vite.
+
+Fluxo: `atalho → jogoEmFoco → copiarItemSobCursor → lerItem → enviarParaOverlay → App.vue`.
+
+## Fases
+
+1. Esqueleto, atalho global e captura do item. **Feito.**
+2. Leitor do texto do item para os dois jogos. **Feito.**
+3. Busca no trade (`/api/trade` no PoE 1, `/api/trade2` no PoE 2) e lista de preços.
+4. Preço de moeda, runa e carta pelo poe.ninja.
+5. Configurações, instalador e atualização automática pelo GitHub Releases.
+
+## Regras do jogo que não podem ser quebradas
+
+- **Uma tecla, uma ação.** O atalho manda exatamente um `Ctrl+C`. Nada de macro, nada de
+  sequência de teclas.
+- **Nunca ler memória do jogo nem a tela.** A única entrada é o texto que o jogo copia.
+- **Respeitar o rate limit do trade** lendo os cabeçalhos `X-Rate-Limit-*`. Estourar dá
+  bloqueio temporário de IP para quem usa o app.
+
+## Estilo de código
+
+**Tudo em português**: arquivo, função, variável, tipo, classe CSS, token CSS e texto de tela.
+
+- **Termo do jogo fica como o jogo escreve.** `Rare`, `Item Level`, `Shaper`, `Sockets` são o
+  texto que chega no `Ctrl+C`, não são traduzidos. Os campos do nosso tipo são em português
+  (`raridade`, `nivelItem`, `influencias`, `engastes`).
+- Arquivo em kebab-case (`copiar-item.ts`), componente Vue em PascalCase (`CartaoItem.vue`).
+- Tokens CSS com os mesmos nomes do `lawllit.css` (`--fundo`, `--superficie`, `--destaque`,
+  `--texto-suave`). Cor nova entra como token, nunca solta no componente.
+- Sem CSS inline e sem framework de CSS. Estilo do componente em `<style scoped>`.
+- 4 espaços, CRLF, conforme o `.editorconfig`.
+- **Sem doc-comment** (`/** */`). Não existe consumidor externo lendo IntelliSense.
+
+### Comentários
+
+Comentário explica o **porquê** de uma decisão que não é óbvia lendo o código. Nada que
+repita o que a linha já diz.
+
+**O que cabe em uma linha fica em uma linha.** Duas só quando são dois fatos distintos que
+realmente não cabem. Três nunca.
+
+## Leitor de item
+
+- **A ordem dos blocos é a regra.** Propriedades e requisitos vêm antes do `Item Level`,
+  modificadores depois. Não manter lista de nomes de propriedade para separar os blocos.
+- **Último bloco do único é ambientação** e sai.
+- **Bloco em que toda linha termina com ponto é instrução de uso** e sai.
+- **Todo bug de leitura vira teste.** O texto copiado entra em `test/itens/<jogo>/` e ganha
+  um caso em `test/ler-item.test.ts`.
+
+## Módulos nativos
+
+`uiohook-napi` (hook de teclado) e `koffi` (chamada à `user32.dll`) precisam de script de
+instalação. Eles estão liberados em `allowScripts` no `package.json`. Pacote nativo novo
+entra ali, um por um.
+
+## Entrega
+
+- **README e descrição do repositório em inglês**, no estilo do lawllit: tudo minúsculo,
+  seções `**// assunto**`, explicando decisões e não listando arquivo.
+- **Commit em inglês**, conventional minúsculo (`feat: item reader for poe 1 and 2`), depois
+  tópicos técnicos `- <arquivo>: <o que mudou>`, também em inglês. Sem linha de co-autoria.
+- **Autor é `Lucas Paineli Gimenes <99967799+paiineli@users.noreply.github.com>`**, já no git
+  local deste repositório. Nunca o e-mail corporativo, que no GitHub aparece como TechNomad77.
+- **Commit direto na `main` é permitido, depois de perguntar.**
+- **Push nunca sem o Lucas pedir.** Commit e push são dois pedidos separados.
+- **Uma mudança, um commit.** Antes de commitar, procurar todas as pontas: apagar ou
+  renomear qualquer coisa exige um `grep` pelo nome dela no repositório inteiro.

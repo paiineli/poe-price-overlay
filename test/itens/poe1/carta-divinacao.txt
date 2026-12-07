@@ -1,0 +1,10 @@
+Item Class: Divination Cards
+Rarity: Divination Card
+The Doctor
+--------
+Stack Size: 2/8
+--------
+Headhunter
+Leather Belt
+--------
+Allow me to cure that heavy heart.

@@ -2,15 +2,11 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'electron-vite'
 import vue from '@vitejs/plugin-vue'
 
-// electron-vite 5+ keeps main and preload dependencies out of the bundle by default,
-// which native modules (uiohook-napi, koffi) require.
+const alias = { '@compartilhado': resolve('src/compartilhado') }
+
+// O electron-vite 5+ já deixa as dependências do main fora do bundle, o que os módulos nativos exigem.
 export default defineConfig({
-  main: {
-    resolve: { alias: { '@shared': resolve('src/shared') } }
-  },
-  preload: {},
-  renderer: {
-    resolve: { alias: { '@shared': resolve('src/shared') } },
-    plugins: [vue()]
-  }
+    main: { resolve: { alias } },
+    preload: {},
+    renderer: { resolve: { alias }, plugins: [vue()] }
 })

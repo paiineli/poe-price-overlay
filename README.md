@@ -1,53 +1,69 @@
-# PoE Price Overlay
+<p align="center">
+  <b>poe price overlay</b>
+</p>
 
-Market price overlay for Path of Exile 2. Hover an item in game, press **Ctrl+D** and see trade prices in a
-small window next to the cursor.
+<p align="center">
+  price check overlay for path of exile 1 and 2.<br>
+  hover an item, press a key, see what it sells for.
+</p>
 
-> Work in progress. The current phase captures the item and shows its copied text.
+---
 
-## How it works
+**// how it works**
 
-1. With the game focused, Ctrl+D sends a single Ctrl+C to the game (one key press, one action).
-2. The item text is read from the clipboard, which is then restored to its previous content.
-3. The overlay opens next to the cursor. Esc or clicking back into the game closes it.
+with the game focused, `ctrl+d` sends a single `ctrl+c` to the client, reads the item text the game puts in the clipboard, and opens a small window next to the cursor. the clipboard goes back to whatever was there before.
 
-The app never reads game memory or the screen.
+```
+ctrl+d → focused window check → ctrl+c → clipboard → item reader → overlay
+```
 
-## Requirements
+the game is detected by the window title, so the same hotkey works in `Path of Exile` and `Path of Exile 2` with nothing to configure.
 
-- Windows 10 or 11.
-- Game running in **Windowed Fullscreen** (exclusive fullscreen does not allow overlays).
-- English game client.
+**// what it does not do**
 
-## Development
+- **no memory reading and no screen reading.** the only input is the text the game itself copies
+- **one key press, one action.** the hotkey sends exactly one `ctrl+c`, which is what ggg allows third party tools to do
+- **no hotkey outside the game.** the keyboard hook listens everywhere, so every press is checked against the focused window first, and `ctrl+d` in a browser stays a bookmark
 
-Requires Node.js 22 or newer.
+**// the item reader**
+
+the copied text is split into blocks by the game's `--------` lines and read into one typed object: rarity, name, base, properties, requirements, sockets and links, item level, modifiers, influences and flags.
+
+- **block order is the rule.** both games print properties and requirements before `Item Level` and modifiers after it, which is what tells a property block from a modifier block without a list of every property name
+- **flavour text is dropped.** unique items end with a block that reads like a modifier, and it is always the last one
+- **usage hints are dropped.** "travel to this map..." and "right click to drink..." are sentences, and modifiers never end with a period
+- **every modifier keeps a template.** `+68 to maximum Life` becomes `+# to maximum Life` with `[68]`, the shape the trade api uses for its stats
+- **each test case is a copied item.** real items go into `test/itens/` as plain text files, one per item, so a reported bug becomes a test by pasting it
+
+**// roadmap**
+
+- [x] skeleton, global hotkey and item capture
+- [x] item reader for both games
+- [ ] trade search and price list
+- [ ] currency, rune and card prices from poe.ninja
+- [ ] settings, installer and auto update
+
+**// running it**
+
+windows 10 or 11, node 22 or newer. the game must run in **windowed fullscreen**, exclusive fullscreen draws over every overlay.
 
 ```bash
 npm install
-npm run dev        # run the app in development mode
-npm run typecheck  # type checking
-npm test           # unit tests
-npm run build      # production build into out/
+npm run dev        # app with hot reload
+npm test           # item reader tests
+npm run typecheck
+npm run build
 ```
 
-Without the game running, use **Test with sample item** from the tray icon menu.
+without the game open, the tray icon menu has a sample item for each game.
 
-### Structure
+**// stack**
 
-```
-src/
-  main/        main process (hotkeys, item copy, overlay window, tray)
-  preload/     safe bridge between main and the UI
-  renderer/    Vue 3 UI
-  shared/      code shared by main and renderer
-resources/     icons
-```
+`Electron` · `TypeScript` · `Vue 3` · `electron-vite` · `Vitest`<br>
+`uiohook-napi` · `koffi`
 
-## Roadmap
+---
 
-- [x] Phase 1, skeleton, global hotkey and item capture
-- [ ] Phase 2, item text parser
-- [ ] Phase 3, trade search and price list
-- [ ] Phase 4, currency and rune prices from poe.ninja
-- [ ] Phase 5, settings, installer and auto update
+<p align="center">
+  <sub>built by <a href="https://github.com/paiineli">paiineli</a>. not affiliated with grinding gear games.</sub>
+</p>

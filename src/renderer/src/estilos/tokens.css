@@ -1,0 +1,53 @@
+/* Tokens do tema escuro do lawllit, com os mesmos nomes. O overlay só tem tema escuro. */
+
+@font-face {
+    font-family: "Inter";
+    src: url("../assets/fonts/inter.woff2") format("woff2-variations");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Bricolage Grotesque";
+    src: url("../assets/fonts/bricolage-grotesque.woff2") format("woff2-variations");
+    font-weight: 200 800;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: dark;
+
+    --fundo: #100f0e;
+    --superficie: #1c1a17;
+    --superficie-2: #26231f;
+    --borda: rgba(255, 240, 225, 0.09);
+    --borda-forte: rgba(255, 240, 225, 0.18);
+    --texto: #f7f3ee;
+    --texto-suave: #ada59b;
+
+    --destaque: #ff5a1f;
+    --sobre-destaque: #170a04;
+    --destaque-texto: #ff8350;
+    --destaque-suave: rgba(255, 90, 31, 0.16);
+
+    --ok: #3dd68c;
+    --espera: #ffc266;
+    --andamento: #7aa7ff;
+    --erro: #ff7a90;
+    --erro-suave: rgba(255, 122, 144, 0.14);
+
+    /* Raridade reaproveita a paleta em vez de copiar as cores do jogo. */
+    --raridade-magico: var(--andamento);
+    --raridade-raro: var(--espera);
+    --raridade-unico: var(--destaque-texto);
+    --raridade-gema: var(--ok);
+
+    --fonte-titulo: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+    --fonte-texto: "Inter", system-ui, "Segoe UI", sans-serif;
+    --fonte-codigo: ui-monospace, Consolas, monospace;
+
+    /* Raios menores que os do site, a janela do overlay é pequena. */
+    --raio: 14px;
+    --raio-pequeno: 8px;
+    --transicao: 160ms ease;
+}

@@ -1,0 +1,25 @@
+Item Class: Body Armours
+Rarity: Rare
+Grim Shell
+Astral Plate
+--------
+Quality: +20% (augmented)
+Armour: 1311 (augmented)
+--------
+Requirements:
+Level: 62
+Str: 180
+--------
+Sockets: R-R-R-G-B B
+--------
+Item Level: 86
+--------
++10% to all Elemental Resistances (implicit)
+--------
++112 to maximum Life
++45% to Cold Resistance
++38% to Lightning Resistance
++20% to Fire Resistance (crafted)
+--------
+Shaper Item
+Elder Item

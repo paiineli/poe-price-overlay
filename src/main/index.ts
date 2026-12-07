@@ -1,54 +1,64 @@
 import { app, ipcMain } from 'electron'
-import { Channel, type ItemCopiedPayload, type ItemFailedPayload } from '@shared/ipc'
-import { copyItemUnderCursor } from './copy-item'
-import { startHotkeys, stopHotkeys } from './hotkeys'
-import { createOverlay, hideOverlay, sendToOverlay, showAtCursor } from './overlay'
-import { SAMPLE_ITEM } from './sample-item'
-import { createTray } from './tray'
+import { Canal, type ItemCopiadoPayload, type ItemFalhouPayload } from '@compartilhado/ipc'
+import { ErroLeituraItem, lerItem } from '@compartilhado/item'
+import type { Jogo } from '@compartilhado/jogo'
+import { iniciarAtalhos, pararAtalhos } from './atalhos'
+import { criarBandeja } from './bandeja'
+import { copiarItemSobCursor } from './copiar-item'
+import { ITENS_EXEMPLO } from './itens-exemplo'
+import { criarOverlay, enviarParaOverlay, mostrarNoCursor, ocultarOverlay } from './overlay'
 
-// Two instances would register the keyboard hook twice and send Ctrl+C twice.
+// Duas instâncias registrariam o hook de teclado duas vezes e mandariam Ctrl+C em dobro.
 if (!app.requestSingleInstanceLock()) {
-  app.quit()
+    app.quit()
 } else {
-  app.whenReady().then(start)
+    app.whenReady().then(iniciar)
 }
 
-function start(): void {
-  createOverlay()
-  createTray({ testWithSample: () => showItem(SAMPLE_ITEM) })
-  startHotkeys(runPriceCheck)
+function iniciar(): void {
+    criarOverlay()
+    criarBandeja({ testarComExemplo: (jogo) => exibirItem(jogo, ITENS_EXEMPLO[jogo]) })
+    iniciarAtalhos(consultarPreco)
 
-  ipcMain.on(Channel.HideOverlay, () => hideOverlay())
+    ipcMain.on(Canal.OcultarOverlay, () => ocultarOverlay())
 }
 
-// Prevents overlapping runs when the user holds or repeats the hotkey quickly.
-let priceCheckRunning = false
+// Segurar ou repetir o atalho rápido dispararia cópias sobrepostas.
+let consultaEmAndamento = false
 
-async function runPriceCheck(): Promise<void> {
-  if (priceCheckRunning) return
-  priceCheckRunning = true
+async function consultarPreco(jogo: Jogo): Promise<void> {
+    if (consultaEmAndamento) return
+    consultaEmAndamento = true
 
-  try {
-    const text = await copyItemUnderCursor()
-    if (text) {
-      showItem(text)
-    } else {
-      const payload: ItemFailedPayload = { reason: 'No item under the cursor.' }
-      sendToOverlay(Channel.ItemFailed, payload)
-      showAtCursor()
+    try {
+        const texto = await copiarItemSobCursor()
+        if (texto) {
+            exibirItem(jogo, texto)
+        } else {
+            const payload: ItemFalhouPayload = { motivo: 'Nenhum item sob o cursor.' }
+            enviarParaOverlay(Canal.ItemFalhou, payload)
+            mostrarNoCursor()
+        }
+    } finally {
+        consultaEmAndamento = false
     }
-  } finally {
-    priceCheckRunning = false
-  }
 }
 
-function showItem(text: string): void {
-  const payload: ItemCopiedPayload = { text }
-  sendToOverlay(Channel.ItemCopied, payload)
-  showAtCursor()
+function exibirItem(jogo: Jogo, texto: string): void {
+    const payload: ItemCopiadoPayload = { jogo, texto, item: null, erroLeitura: null }
+
+    try {
+        payload.item = lerItem(texto)
+    } catch (erro) {
+        if (!(erro instanceof ErroLeituraItem)) throw erro
+        payload.erroLeitura = erro.message
+    }
+
+    enviarParaOverlay(Canal.ItemCopiado, payload)
+    mostrarNoCursor()
 }
 
-// Tray app, closing the overlay window does not quit the program.
+// App de bandeja, fechar o overlay não encerra o programa.
 app.on('window-all-closed', () => {})
 
-app.on('will-quit', () => stopHotkeys())
+app.on('will-quit', () => pararAtalhos())

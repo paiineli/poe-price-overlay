@@ -1,7 +1,7 @@
 import type { OverlayApi } from './index'
 
 declare global {
-  interface Window {
-    overlay: OverlayApi
-  }
+    interface Window {
+        overlay: OverlayApi
+    }
 }
