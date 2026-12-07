@@ -1,0 +1,38 @@
+{
+  "name": "poe-price-overlay",
+  "productName": "PoE Price Overlay",
+  "version": "0.1.0",
+  "description": "Market price overlay for Path of Exile 2",
+  "private": true,
+  "author": "paiineli",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && vue-tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "koffi": "^3.4.1",
+    "uiohook-napi": "^1.5.5",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.1"
+  },
+  "allowScripts": {
+    "electron@45.6.1": true,
+    "electron-winstaller@5.4.0": true,
+    "koffi@3.4.1": true,
+    "uiohook-napi@1.5.5": true
+  }
+}
