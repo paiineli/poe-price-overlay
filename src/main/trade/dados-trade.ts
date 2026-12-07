@@ -52,8 +52,11 @@ async function carregar(jogo: Jogo): Promise<DadosTrade> {
     }
 }
 
+// O trade do PoE 1 mistura pc, xbox e sony. O do PoE 2 marca tudo como realm "poe2".
+const REALMS_DE_PC = ['pc', 'poe2']
+
 function escolherLiga(ligas: Liga[]): string {
-    const daPlataforma = ligas.filter((liga) => !liga.realm || liga.realm === 'pc')
+    const daPlataforma = ligas.filter((liga) => !liga.realm || REALMS_DE_PC.includes(liga.realm))
     return daPlataforma.find((liga) => !LIGA_ESPECIAL.test(liga.id))?.id ?? 'Standard'
 }
 

@@ -22,7 +22,7 @@ if (!app.requestSingleInstanceLock()) {
 
 function iniciar(): void {
     criarOverlay()
-    criarBandeja({ testarComExemplo: (jogo) => exibirItem(jogo, ITENS_EXEMPLO[jogo]) })
+    criarBandeja({ testarComExemplo: (exemplo) => exibirItem(exemplo.jogo, exemplo.texto) })
     iniciarAtalhos(consultarPreco)
 
     ipcMain.on(Canal.OcultarOverlay, () => ocultarOverlay())
@@ -33,10 +33,8 @@ function iniciar(): void {
     })
 
     // Só em desenvolvimento, abre o item de exemplo na subida para testar sem jogo e sem clicar na bandeja.
-    const exemplo = process.env['EXEMPLO_AO_ABRIR']
-    if (!app.isPackaged && (exemplo === 'poe1' || exemplo === 'poe2')) {
-        exibirItem(exemplo, ITENS_EXEMPLO[exemplo])
-    }
+    const exemplo = ITENS_EXEMPLO.find((candidato) => candidato.chave === process.env['EXEMPLO_AO_ABRIR'])
+    if (!app.isPackaged && exemplo) exibirItem(exemplo.jogo, exemplo.texto)
 }
 
 // Segurar ou repetir o atalho rápido dispararia cópias sobrepostas.

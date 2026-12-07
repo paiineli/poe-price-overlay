@@ -46,12 +46,22 @@ the reader's output becomes a query for the official trade api, `/api/trade` for
 - **trade data is cached for a day** (stats, bases, leagues). when the api is down the last good copy is used, the app grows stale instead of going blank
 - **the league is picked on its own**, the current challenge league on pc. choosing another one comes with the settings screen
 
+**// poe.ninja**
+
+anything priced by name skips the trade search: currency, fragments, divination cards, essences, runes, omens, uncut gems and the rest of what poe.ninja tracks for each game.
+
+- **one table per game and league**, built from every category poe.ninja exposes and kept for fifteen minutes. a category that fails is skipped, the rest still answers
+- **magic, rare and unique items never go through it.** their price depends on modifiers, so they always reach the trade
+- **the price is shown in the unit players think in.** divines once the value passes one, otherwise chaos on poe 1 and exalted on poe 2, with the other unit beside it and the whole stack's worth below
+- **the trade stays one click away.** the ninja price is an average, so the listings can still be checked before buying or selling
+- **a miss falls back to the trade**, a white base or a poe 1 gem just runs the normal search
+
 **// roadmap**
 
 - [x] skeleton, global hotkey and item capture
 - [x] item reader for both games
 - [x] trade search and price list
-- [ ] currency, rune and card prices from poe.ninja
+- [x] currency, rune and card prices from poe.ninja
 - [ ] settings, installer and auto update
 
 **// running it**
@@ -66,7 +76,7 @@ npm run typecheck
 npm run build
 ```
 
-without the game open, the tray icon menu has a sample item for each game. `EXEMPLO_AO_ABRIR=poe1 npm run dev` opens it on start.
+without the game open, the tray icon menu has a sample item for each game. `EXEMPLO_AO_ABRIR=poe1-moeda npm run dev` opens one on start (`poe1-raro`, `poe1-moeda`, `poe2-raro`, `poe2-moeda`).
 
 **// stack**
 

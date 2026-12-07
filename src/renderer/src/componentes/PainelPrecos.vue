@@ -2,19 +2,23 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Item } from '@compartilhado/item'
 import type { Jogo } from '@compartilhado/jogo'
+import type { CotacaoNinja } from '@compartilhado/ninja'
 import type { FiltroModificador, ResultadoBusca } from '@compartilhado/trade'
 import { paraIpc } from '../formatacao'
+import CartaoCotacao from './CartaoCotacao.vue'
 import ListaAnuncios from './ListaAnuncios.vue'
 import ListaFiltros from './ListaFiltros.vue'
 
 const props = defineProps<{ jogo: Jogo; item: Item }>()
 const emit = defineEmits<{ filtrosProntos: [quantidade: number] }>()
 
-type Estado = 'preparando' | 'buscando' | 'pronto' | 'erro'
+// 'cotado' é quando o poe.ninja já deu o preço e o trade fica esperando o jogador pedir.
+type Estado = 'preparando' | 'cotado' | 'buscando' | 'pronto' | 'erro'
 
 const estado = ref<Estado>('preparando')
 const liga = ref('')
 const filtros = ref<FiltroModificador[]>([])
+const cotacao = ref<CotacaoNinja | null>(null)
 const resultado = ref<ResultadoBusca | null>(null)
 const mensagemErro = ref('')
 
@@ -29,8 +33,11 @@ onMounted(async () => {
 
     liga.value = preparada.valor.liga
     filtros.value = preparada.valor.filtros
+    cotacao.value = preparada.valor.cotacao
     emit('filtrosProntos', filtros.value.length)
-    await buscar()
+
+    if (cotacao.value) estado.value = 'cotado'
+    else await buscar()
 })
 
 async function buscar(): Promise<void> {
@@ -60,9 +67,10 @@ function abrirNoSite(): void {
             <span v-if="liga" class="precos-liga">{{ liga }}</span>
         </header>
 
+        <CartaoCotacao v-if="cotacao" :cotacao="cotacao" />
         <ListaFiltros v-if="filtros.length" :filtros="filtros" />
 
-        <p v-if="estado === 'preparando'" class="mensagem">Carregando dados do trade...</p>
+        <p v-if="estado === 'preparando'" class="mensagem">Carregando preços...</p>
         <p v-else-if="estado === 'buscando'" class="mensagem">Buscando anúncios...</p>
         <p v-else-if="estado === 'erro'" class="mensagem mensagem-erro">{{ mensagemErro }}</p>
 
@@ -74,7 +82,9 @@ function abrirNoSite(): void {
         </template>
 
         <footer class="precos-acoes">
-            <button type="button" class="botao" :disabled="estado === 'preparando' || estado === 'buscando'" @click="buscar">buscar de novo</button>
+            <button type="button" class="botao" :disabled="estado === 'preparando' || estado === 'buscando'" @click="buscar">
+                {{ resultado ? 'buscar de novo' : 'buscar no trade' }}
+            </button>
             <button type="button" class="botao botao-destaque" :disabled="!resultado" @click="abrirNoSite">abrir no trade</button>
         </footer>
     </section>

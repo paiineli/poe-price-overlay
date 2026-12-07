@@ -1,5 +1,6 @@
 import type { Item } from '../item'
 import type { Jogo } from '../jogo'
+import type { CotacaoNinja } from '../ninja'
 
 export interface StatTrade {
     id: string
@@ -20,6 +21,8 @@ export interface FiltroModificador {
 export interface ConsultaPreparada {
     liga: string
     filtros: FiltroModificador[]
+    // Preenchida quando o item tem preço por nome no poe.ninja. Aí o trade só busca se o jogador pedir.
+    cotacao: CotacaoNinja | null
 }
 
 export interface PedidoBusca {

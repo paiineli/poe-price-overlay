@@ -10,6 +10,7 @@ import {
     type PedidoBusca,
     type ResultadoBusca
 } from '@compartilhado/trade'
+import { cotarNoNinja } from '../ninja/cotacoes-ninja'
 import { ANUNCIOS_POR_FETCH, buscarAnuncios, enderecoSite, ErroTrade, pesquisar, type RespostaFetch } from './cliente-trade'
 import { carregarDadosTrade } from './dados-trade'
 import { LimiteAtingido } from './limite-requisicoes'
@@ -17,7 +18,11 @@ import { LimiteAtingido } from './limite-requisicoes'
 export async function prepararConsulta(jogo: Jogo, item: Item): Promise<Resultado<ConsultaPreparada>> {
     return tratarErros(async () => {
         const dados = await carregarDadosTrade(jogo)
-        return { liga: dados.liga, filtros: sugerirFiltros(item, dados.indiceStats) }
+        return {
+            liga: dados.liga,
+            filtros: sugerirFiltros(item, dados.indiceStats),
+            cotacao: await cotarNoNinja(jogo, dados.liga, item)
+        }
     })
 }
 

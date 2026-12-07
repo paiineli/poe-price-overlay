@@ -39,7 +39,7 @@ O que monta a busca (`compartilhado/trade`) é puro e testado. O que fala com a 
 1. Esqueleto, atalho global e captura do item. **Feito.**
 2. Leitor do texto do item para os dois jogos. **Feito.**
 3. Busca no trade (`/api/trade` no PoE 1, `/api/trade2` no PoE 2) e lista de preços. **Feito.**
-4. Preço de moeda, runa e carta pelo poe.ninja.
+4. Preço de moeda, runa e carta pelo poe.ninja. **Feito.**
 5. Configurações, instalador e atualização automática pelo GitHub Releases.
 
 ## Regras do jogo que não podem ser quebradas
@@ -93,7 +93,18 @@ realmente não cabem. Três nunca.
   ainda serve quando a API falha.
 - **O overlay só abre endereço de `https://www.pathofexile.com/`.** O main confere antes do `openExternal`.
 - **Objeto reativo do Vue não passa no IPC.** Usar `paraIpc` antes de `invoke`.
-- `EXEMPLO_AO_ABRIR=poe1` abre o item de exemplo na subida, só fora do app empacotado.
+- `EXEMPLO_AO_ABRIR=<chave>` abre um item de `main/itens-exemplo.ts` na subida (`poe1-raro`,
+  `poe1-moeda`, `poe2-raro`, `poe2-moeda`), só fora do app empacotado.
+
+## poe.ninja
+
+- Endpoint `/{poe1|poe2}/api/economy/exchange/current/overview?league=&type=`. O antigo `/api/data/...`
+  não existe mais (dezembro de 2026).
+- **Moeda base muda por jogo**: chaos no PoE 1, divine no PoE 2. A taxa da outra moeda vem no `core.rates`.
+- **Só item que não é mágico, raro nem único** é cotado pelo nome. Achou, o trade espera o jogador pedir.
+- Categorias em `CATEGORIAS` de `main/ninja/cotacoes-ninja.ts`. Categoria que falha é pulada.
+- Tabela em memória por 15 minutos. Falhou, usa a vencida. Nunca carregou, o trade assume.
+- A liga é a mesma escolhida para o trade, os nomes batem nos dois serviços.
 
 ## Módulos nativos
 

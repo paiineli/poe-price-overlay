@@ -1,9 +1,9 @@
 import { join } from 'node:path'
 import { app, Menu, nativeImage, Tray } from 'electron'
-import type { Jogo } from '@compartilhado/jogo'
+import { ITENS_EXEMPLO, type ItemExemplo } from './itens-exemplo'
 
 interface AcoesBandeja {
-    testarComExemplo: (jogo: Jogo) => void
+    testarComExemplo: (exemplo: ItemExemplo) => void
 }
 
 // Fica numa variável do módulo, senão o coletor de lixo some com o ícone da bandeja.
@@ -16,8 +16,10 @@ export function criarBandeja(acoes: AcoesBandeja): void {
         Menu.buildFromTemplate([
             { label: 'PoE Price Overlay', enabled: false },
             { type: 'separator' },
-            { label: 'Testar com item do PoE 1', click: () => acoes.testarComExemplo('poe1') },
-            { label: 'Testar com item do PoE 2', click: () => acoes.testarComExemplo('poe2') },
+            {
+                label: 'Testar com item de exemplo',
+                submenu: ITENS_EXEMPLO.map((exemplo) => ({ label: exemplo.rotulo, click: () => acoes.testarComExemplo(exemplo) }))
+            },
             { type: 'separator' },
             { label: 'Sair', click: () => app.quit() }
         ])
