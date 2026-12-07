@@ -4,6 +4,7 @@ import { ITENS_EXEMPLO, type ItemExemplo } from './itens-exemplo'
 
 interface AcoesBandeja {
     testarComExemplo: (exemplo: ItemExemplo) => void
+    abrirConfiguracoes: () => void
 }
 
 // Fica numa variável do módulo, senão o coletor de lixo some com o ícone da bandeja.
@@ -12,10 +13,13 @@ let bandeja: Tray | null = null
 export function criarBandeja(acoes: AcoesBandeja): void {
     bandeja = new Tray(nativeImage.createFromPath(caminhoRecurso('tray.png')))
     bandeja.setToolTip('PoE Price Overlay')
+    // Clique simples no ícone é o gesto mais natural para achar as configurações.
+    bandeja.on('click', acoes.abrirConfiguracoes)
     bandeja.setContextMenu(
         Menu.buildFromTemplate([
             { label: 'PoE Price Overlay', enabled: false },
             { type: 'separator' },
+            { label: 'Configurações', click: acoes.abrirConfiguracoes },
             {
                 label: 'Testar com item de exemplo',
                 submenu: ITENS_EXEMPLO.map((exemplo) => ({ label: exemplo.rotulo, click: () => acoes.testarComExemplo(exemplo) }))

@@ -12,9 +12,6 @@ const TIPO_STAT_POR_ORIGEM: Record<OrigemModificador, string> = {
     flagelo: 'scourge'
 }
 
-// 90% do valor do item como mínimo acha itens parecidos sem zerar a busca por causa de um ponto.
-const FATOR_MINIMO = 0.9
-
 // Implícito vem da base, que já entra na busca. Craftado o comprador refaz no bench. Os dois começam desligados.
 const ORIGENS_DESLIGADAS: readonly OrigemModificador[] = ['implicito', 'encantamento', 'craftado']
 
@@ -32,7 +29,8 @@ export function montarIndiceStats(grupos: { entries: { id: string; text: string;
     return indice
 }
 
-export function sugerirFiltros(item: Item, indice: IndiceStats): FiltroModificador[] {
+// O mínimo abaixo do valor (90% por padrão) acha itens parecidos sem zerar a busca por causa de um ponto.
+export function sugerirFiltros(item: Item, indice: IndiceStats, fatorMinimo = 0.9): FiltroModificador[] {
     // Único é buscado pelo nome, o preço dele quase nunca depende dos números.
     if (item.raridade === 'Unique') return []
 
@@ -47,7 +45,7 @@ export function sugerirFiltros(item: Item, indice: IndiceStats): FiltroModificad
             statId: encontrado.stat.id,
             texto: mod.texto,
             valor: encontrado.valor,
-            minimo: encontrado.valor > 0 ? Math.floor(encontrado.valor * FATOR_MINIMO) : null,
+            minimo: encontrado.valor > 0 ? Math.floor(encontrado.valor * fatorMinimo) : null,
             ativo: !ORIGENS_DESLIGADAS.includes(mod.origem)
         })
     }

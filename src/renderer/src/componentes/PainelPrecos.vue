@@ -123,51 +123,8 @@ function abrirNoSite(): void {
     color: var(--texto-suave);
 }
 
-.mensagem {
-    margin: 0;
-    font-size: 0.8125rem;
-    color: var(--texto-suave);
-}
-
-.mensagem-erro {
-    padding: 10px 12px;
-    border-radius: var(--raio-pequeno);
-    background: var(--erro-suave);
-    color: var(--erro);
-}
-
 .precos-acoes {
     display: flex;
     gap: 8px;
-}
-
-.botao {
-    flex: 1;
-    padding: 8px 12px;
-    border: 1px solid var(--borda);
-    border-radius: var(--raio-pequeno);
-    background: var(--superficie-2);
-    font-size: 0.8125rem;
-    transition: border-color var(--transicao), opacity var(--transicao);
-}
-
-.botao:hover:not(:disabled) {
-    border-color: var(--borda-forte);
-}
-
-.botao:disabled {
-    opacity: 0.5;
-    cursor: default;
-}
-
-.botao-destaque {
-    border-color: transparent;
-    background: var(--destaque);
-    color: var(--sobre-destaque);
-    font-weight: 600;
-}
-
-.botao-destaque:hover:not(:disabled) {
-    border-color: transparent;
 }
 </style>

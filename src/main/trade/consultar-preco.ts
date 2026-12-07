@@ -1,3 +1,4 @@
+import type { LigasDoJogo } from '@compartilhado/configuracoes'
 import type { Item } from '@compartilhado/item'
 import type { Jogo } from '@compartilhado/jogo'
 import { falha, sucesso, type Resultado } from '@compartilhado/resultado'
@@ -10,20 +11,26 @@ import {
     type PedidoBusca,
     type ResultadoBusca
 } from '@compartilhado/trade'
+import { obterConfiguracoes } from '../configuracoes'
 import { cotarNoNinja } from '../ninja/cotacoes-ninja'
 import { ANUNCIOS_POR_FETCH, buscarAnuncios, enderecoSite, ErroTrade, pesquisar, type RespostaFetch } from './cliente-trade'
-import { carregarDadosTrade } from './dados-trade'
+import { carregarDadosTrade, ligaEmUso, listarLigas } from './dados-trade'
 import { LimiteAtingido } from './limite-requisicoes'
 
 export async function prepararConsulta(jogo: Jogo, item: Item): Promise<Resultado<ConsultaPreparada>> {
     return tratarErros(async () => {
         const dados = await carregarDadosTrade(jogo)
+        const liga = ligaEmUso(jogo, dados)
         return {
-            liga: dados.liga,
-            filtros: sugerirFiltros(item, dados.indiceStats),
-            cotacao: await cotarNoNinja(jogo, dados.liga, item)
+            liga,
+            filtros: sugerirFiltros(item, dados.indiceStats, obterConfiguracoes().porcentagemMinimo / 100),
+            cotacao: await cotarNoNinja(jogo, liga, item)
         }
     })
+}
+
+export async function listarLigasDoJogo(jogo: Jogo): Promise<Resultado<LigasDoJogo>> {
+    return tratarErros(() => listarLigas(jogo))
 }
 
 export async function buscarPrecos(pedido: PedidoBusca): Promise<Resultado<ResultadoBusca>> {

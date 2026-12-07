@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import type { Configuracoes, LigasDoJogo } from '../compartilhado/configuracoes'
 import { Canal, type ItemCopiadoPayload, type ItemFalhouPayload } from '../compartilhado/ipc'
 import type { Item } from '../compartilhado/item'
 import type { Jogo } from '../compartilhado/jogo'
@@ -24,6 +25,18 @@ const api = {
     },
     abrirNoSite(endereco: string): void {
         ipcRenderer.send(Canal.AbrirNoSite, endereco)
+    },
+    obterConfiguracoes(): Promise<Configuracoes> {
+        return ipcRenderer.invoke(Canal.ObterConfiguracoes)
+    },
+    salvarConfiguracoes(configuracoes: Configuracoes): Promise<void> {
+        return ipcRenderer.invoke(Canal.SalvarConfiguracoes, configuracoes)
+    },
+    listarLigas(jogo: Jogo): Promise<Resultado<LigasDoJogo>> {
+        return ipcRenderer.invoke(Canal.ListarLigas, jogo)
+    },
+    fecharConfiguracoes(): void {
+        ipcRenderer.send(Canal.FecharConfiguracoes)
     }
 }
 

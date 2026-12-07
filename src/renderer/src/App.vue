@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { CONFIGURACOES_PADRAO, descreverAtalho } from '@compartilhado/configuracoes'
 import type { ItemCopiadoPayload } from '@compartilhado/ipc'
 import { NOME_JOGO } from '@compartilhado/jogo'
 import CartaoItem from './componentes/CartaoItem.vue'
@@ -11,6 +12,7 @@ const falha = ref<string | null>(null)
 const numeroCopia = ref(0)
 // Com filtros na tela os mods já aparecem neles, e o cartão do item não repete a lista.
 const temFiltros = ref(false)
+const atalho = ref(descreverAtalho(CONFIGURACOES_PADRAO.atalho))
 
 window.overlay.aoCopiarItem((payload) => {
     copiado.value = payload
@@ -32,7 +34,10 @@ function fecharComEsc(evento: KeyboardEvent): void {
     if (evento.key === 'Escape') fechar()
 }
 
-onMounted(() => window.addEventListener('keydown', fecharComEsc))
+onMounted(async () => {
+    window.addEventListener('keydown', fecharComEsc)
+    atalho.value = descreverAtalho((await window.overlay.obterConfiguracoes()).atalho)
+})
 onBeforeUnmount(() => window.removeEventListener('keydown', fecharComEsc))
 </script>
 
@@ -65,43 +70,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', fecharComEsc))
                 </details>
             </template>
 
-            <p v-else class="mensagem">Passe o mouse sobre um item no jogo e aperte Ctrl+D.</p>
+            <p v-else class="mensagem">Passe o mouse sobre um item no jogo e aperte {{ atalho }}.</p>
         </section>
     </main>
 </template>
 
 <style scoped>
-.painel {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    border: 1px solid var(--borda-forte);
-    border-radius: var(--raio);
-    background: var(--fundo);
-    overflow: hidden;
-}
-
-.painel-topo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--borda);
-    /* O topo arrasta a janela, e o botão dentro dele sai dessa regra. */
-    -webkit-app-region: drag;
-}
-
-.marca {
-    font-family: var(--fonte-titulo);
-    font-size: 1rem;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-}
-
-.marca-ponto {
-    color: var(--destaque);
-}
-
 .jogo {
     padding: 2px 8px;
     border-radius: 999px;
@@ -109,44 +83,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', fecharComEsc))
     color: var(--destaque-texto);
     font-size: 0.6875rem;
     font-weight: 600;
-}
-
-.botao-fechar {
-    -webkit-app-region: no-drag;
-    margin-left: auto;
-    padding: 4px 10px;
-    border: 1px solid var(--borda);
-    border-radius: var(--raio-pequeno);
-    background: var(--superficie-2);
-    color: var(--texto-suave);
-    font-size: 0.75rem;
-    transition: color var(--transicao), border-color var(--transicao);
-}
-
-.botao-fechar:hover {
-    color: var(--texto);
-    border-color: var(--borda-forte);
-}
-
-.painel-corpo {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 16px;
-    overflow-y: auto;
-}
-
-.mensagem {
-    margin: 0;
-    color: var(--texto-suave);
-}
-
-.mensagem-erro {
-    padding: 12px;
-    border-radius: var(--raio-pequeno);
-    background: var(--erro-suave);
-    color: var(--erro);
 }
 
 .texto-bruto summary {

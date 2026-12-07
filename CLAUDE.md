@@ -9,7 +9,7 @@
 
 ## O que é
 
-Overlay de consulta de preço para Path of Exile 1 e 2. Com o jogo em foco, `Ctrl+D` manda
+Overlay de consulta de preço para Path of Exile 1 e 2. Com o jogo em foco, o atalho (padrão `Ctrl+D`) manda
 um `Ctrl+C` ao jogo, lê o texto do item na área de transferência e abre uma janela ao lado
 do cursor. O jogo é detectado pelo título da janela (`Path of Exile` ou `Path of Exile 2`).
 
@@ -40,7 +40,7 @@ O que monta a busca (`compartilhado/trade`) é puro e testado. O que fala com a 
 2. Leitor do texto do item para os dois jogos. **Feito.**
 3. Busca no trade (`/api/trade` no PoE 1, `/api/trade2` no PoE 2) e lista de preços. **Feito.**
 4. Preço de moeda, runa e carta pelo poe.ninja. **Feito.**
-5. Configurações, instalador e atualização automática pelo GitHub Releases.
+5. Configurações, instalador e atualização automática pelo GitHub Releases. **Feito.**
 
 ## Regras do jogo que não podem ser quebradas
 
@@ -87,14 +87,15 @@ realmente não cabem. Três nunca.
   a tela. Limite atingido, API fora e busca recusada são previsíveis. Bug de código continua estourando.
 - **Limite lido dos cabeçalhos `X-Rate-Limit-Ip`** a cada resposta, por política (busca, fetch, dados).
   Espera curta é absorvida, acima de 10s vira mensagem. Nunca tentar de novo antes do `Retry-After`.
-- **Filtro começa com 90% do valor.** Implícito, encantamento e craftado começam desligados.
+- **Filtro começa com a porcentagem das configurações** (padrão 90%). Implícito, encantamento e craftado começam desligados.
 - **Único busca pelo nome**, sem filtro de mod.
 - **Cache de stats, bases e ligas por 24h** em `%APPDATA%/PoE Price Overlay/cache`. Cache vencido
   ainda serve quando a API falha.
 - **O overlay só abre endereço de `https://www.pathofexile.com/`.** O main confere antes do `openExternal`.
 - **Objeto reativo do Vue não passa no IPC.** Usar `paraIpc` antes de `invoke`.
 - `EXEMPLO_AO_ABRIR=<chave>` abre um item de `main/itens-exemplo.ts` na subida (`poe1-raro`,
-  `poe1-moeda`, `poe2-raro`, `poe2-moeda`), só fora do app empacotado.
+  `poe1-moeda`, `poe2-raro`, `poe2-moeda`) ou a tela de configurações (`configuracoes`), só fora
+  do app empacotado.
 
 ## poe.ninja
 
@@ -105,6 +106,27 @@ realmente não cabem. Três nunca.
 - Categorias em `CATEGORIAS` de `main/ninja/cotacoes-ninja.ts`. Categoria que falha é pulada.
 - Tabela em memória por 15 minutos. Falhou, usa a vencida. Nunca carregou, o trade assume.
 - A liga é a mesma escolhida para o trade, os nomes batem nos dois serviços.
+
+## Configurações
+
+- Arquivo `configuracoes.json` na pasta de dados do app, lido uma vez na subida e mantido em memória
+  (`main/configuracoes.ts`). Quem usa lê `obterConfiguracoes()` na hora, então salvar vale sem reiniciar.
+- **O main valida antes de gravar** (`validar` em `main/index.ts`), porque o hook de teclado lê o
+  arquivo e não pode receber tecla que o uiohook não conhece.
+- Liga vazia significa automática: a chave sai do arquivo em vez de guardar o nome.
+- Atalho com letra ou número exige `Ctrl` ou `Alt`. `Ctrl+C` é recusado, é a tecla que o app manda.
+- A tela de configurações é o mesmo `index.html` do overlay, aberto com `#configuracoes`.
+- Estilo usado por mais de uma tela fica em `renderer/src/estilos/componentes.css`.
+
+## Distribuição
+
+- `npm run dist` gera instalador (nsis) e portátil em `release/`. Tag `v*` no GitHub roda o
+  `.github/workflows/release.yml`, que publica os dois num release em rascunho.
+- **Atualização automática só no instalado.** Em desenvolvimento e no portátil (`PORTABLE_EXECUTABLE_DIR`)
+  o `electron-updater` nem inicia. Erro de atualização é silencioso, nunca vira janela no jogo.
+- Com o repositório privado a atualização não acha os releases. Ela passa a funcionar quando ficar público.
+- Os módulos nativos ficam fora do asar (`asarUnpack`) e não são recompilados (`npmRebuild: false`),
+  os dois já trazem binário pronto por plataforma.
 
 ## Módulos nativos
 

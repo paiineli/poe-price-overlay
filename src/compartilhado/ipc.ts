@@ -7,7 +7,11 @@ export const Canal = {
     OcultarOverlay: 'overlay:ocultar',
     PrepararConsulta: 'trade:preparar',
     BuscarPrecos: 'trade:buscar',
-    AbrirNoSite: 'trade:abrir-site'
+    AbrirNoSite: 'trade:abrir-site',
+    ObterConfiguracoes: 'configuracoes:obter',
+    SalvarConfiguracoes: 'configuracoes:salvar',
+    ListarLigas: 'configuracoes:ligas',
+    FecharConfiguracoes: 'configuracoes:fechar'
 } as const
 
 export interface ItemCopiadoPayload {

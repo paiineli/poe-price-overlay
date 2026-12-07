@@ -1,14 +1,19 @@
 import { app, ipcMain, shell } from 'electron'
+import { UiohookKey } from 'uiohook-napi'
+import { CONFIGURACOES_PADRAO, type Configuracoes } from '@compartilhado/configuracoes'
 import { Canal, type ItemCopiadoPayload, type ItemFalhouPayload } from '@compartilhado/ipc'
 import { ErroLeituraItem, lerItem, type Item } from '@compartilhado/item'
 import type { Jogo } from '@compartilhado/jogo'
 import type { PedidoBusca } from '@compartilhado/trade'
 import { iniciarAtalhos, pararAtalhos } from './atalhos'
+import { iniciarAtualizacaoAutomatica } from './atualizacao'
 import { criarBandeja } from './bandeja'
+import { aplicarInicioComWindows, carregarConfiguracoes, obterConfiguracoes, salvarConfiguracoes } from './configuracoes'
 import { copiarItemSobCursor } from './copiar-item'
 import { ITENS_EXEMPLO } from './itens-exemplo'
+import { abrirConfiguracoes, fecharConfiguracoes } from './janela-configuracoes'
 import { criarOverlay, enviarParaOverlay, mostrarNoCursor, ocultarOverlay } from './overlay'
-import { buscarPrecos, prepararConsulta } from './trade/consultar-preco'
+import { buscarPrecos, listarLigasDoJogo, prepararConsulta } from './trade/consultar-preco'
 
 // O overlay só abre página do próprio trade, nunca um endereço qualquer vindo da tela.
 const ORIGEM_PERMITIDA = 'https://www.pathofexile.com/'
@@ -18,12 +23,18 @@ if (!app.requestSingleInstanceLock()) {
     app.quit()
 } else {
     app.whenReady().then(iniciar)
+    // Abrir o app de novo com ele já na bandeja mostra as configurações, que é o que a pessoa procurava.
+    app.on('second-instance', () => abrirConfiguracoes())
 }
 
 function iniciar(): void {
+    carregarConfiguracoes()
+    aplicarInicioComWindows()
+
     criarOverlay()
-    criarBandeja({ testarComExemplo: (exemplo) => exibirItem(exemplo.jogo, exemplo.texto) })
+    criarBandeja({ testarComExemplo: (exemplo) => exibirItem(exemplo.jogo, exemplo.texto), abrirConfiguracoes })
     iniciarAtalhos(consultarPreco)
+    iniciarAtualizacaoAutomatica()
 
     ipcMain.on(Canal.OcultarOverlay, () => ocultarOverlay())
     ipcMain.handle(Canal.PrepararConsulta, (_, jogo: Jogo, item: Item) => prepararConsulta(jogo, item))
@@ -32,9 +43,27 @@ function iniciar(): void {
         if (endereco.startsWith(ORIGEM_PERMITIDA)) shell.openExternal(endereco)
     })
 
-    // Só em desenvolvimento, abre o item de exemplo na subida para testar sem jogo e sem clicar na bandeja.
-    const exemplo = ITENS_EXEMPLO.find((candidato) => candidato.chave === process.env['EXEMPLO_AO_ABRIR'])
+    ipcMain.handle(Canal.ObterConfiguracoes, () => obterConfiguracoes())
+    ipcMain.handle(Canal.SalvarConfiguracoes, (_, novas: Configuracoes) => salvarConfiguracoes(validar(novas)))
+    ipcMain.handle(Canal.ListarLigas, (_, jogo: Jogo) => listarLigasDoJogo(jogo))
+    ipcMain.on(Canal.FecharConfiguracoes, () => fecharConfiguracoes())
+
+    // Só em desenvolvimento, abre um item de exemplo (ou a tela de configurações) na subida para testar sem jogo.
+    const pedido = process.env['EXEMPLO_AO_ABRIR']
+    const exemplo = ITENS_EXEMPLO.find((candidato) => candidato.chave === pedido)
     if (!app.isPackaged && exemplo) exibirItem(exemplo.jogo, exemplo.texto)
+    if (!app.isPackaged && pedido === 'configuracoes') abrirConfiguracoes()
+}
+
+// A tela já limita os campos, mas o arquivo salvo é lido pelo hook de teclado e não pode sair quebrado.
+function validar(novas: Configuracoes): Configuracoes {
+    const porcentagem = Math.round(novas.porcentagemMinimo) || CONFIGURACOES_PADRAO.porcentagemMinimo
+    return {
+        ligas: novas.ligas,
+        atalho: novas.atalho.tecla in UiohookKey ? novas.atalho : CONFIGURACOES_PADRAO.atalho,
+        porcentagemMinimo: Math.min(100, Math.max(50, porcentagem)),
+        iniciarComWindows: Boolean(novas.iniciarComWindows)
+    }
 }
 
 // Segurar ou repetir o atalho rápido dispararia cópias sobrepostas.

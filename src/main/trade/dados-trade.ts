@@ -1,18 +1,24 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app } from 'electron'
+import type { LigasDoJogo } from '@compartilhado/configuracoes'
 import type { Jogo } from '@compartilhado/jogo'
 import { montarIndiceStats, type IndiceStats } from '@compartilhado/trade'
+import { obterConfiguracoes } from '../configuracoes'
 import { buscarDados } from './cliente-trade'
 
 // Stats e bases mudam só em patch. Um dia de cache poupa 2 MB por abertura do app.
 const VALIDADE_CACHE_MS = 24 * 60 * 60 * 1000
 
-// Liga de desafio é a que não tem essas palavras. Hardcore, SSF, Ruthless e Standard ficam para a fase 5.
+// Liga de desafio é a que não tem essas palavras. As outras o jogador escolhe nas configurações.
 const LIGA_ESPECIAL = /Hardcore|\bHC\b|SSF|Ruthless|Standard/i
 
+// O trade do PoE 1 mistura pc, xbox e sony. O do PoE 2 marca tudo como realm "poe2".
+const REALMS_DE_PC = ['pc', 'poe2']
+
 export interface DadosTrade {
-    liga: string
+    ligaAutomatica: string
+    ligas: string[]
     indiceStats: IndiceStats
     bases: string[]
 }
@@ -45,19 +51,24 @@ async function carregar(jogo: Jogo): Promise<DadosTrade> {
         lerComCache<ListaGrupos<EntradaItem>>(jogo, 'items')
     ])
 
+    const daPlataforma = ligas.result.filter((liga) => !liga.realm || REALMS_DE_PC.includes(liga.realm)).map((liga) => liga.id)
     return {
-        liga: escolherLiga(ligas.result),
+        ligaAutomatica: daPlataforma.find((liga) => !LIGA_ESPECIAL.test(liga)) ?? 'Standard',
+        ligas: daPlataforma,
         indiceStats: montarIndiceStats(stats.result),
         bases: [...new Set(itens.result.flatMap((grupo) => grupo.entries.map((entrada) => entrada.type)))]
     }
 }
 
-// O trade do PoE 1 mistura pc, xbox e sony. O do PoE 2 marca tudo como realm "poe2".
-const REALMS_DE_PC = ['pc', 'poe2']
+// Liga escolhida que acabou (fim de temporada) volta para a automática em vez de buscar numa liga vazia.
+export function ligaEmUso(jogo: Jogo, dados: DadosTrade): string {
+    const escolhida = obterConfiguracoes().ligas[jogo]
+    return escolhida && dados.ligas.includes(escolhida) ? escolhida : dados.ligaAutomatica
+}
 
-function escolherLiga(ligas: Liga[]): string {
-    const daPlataforma = ligas.filter((liga) => !liga.realm || REALMS_DE_PC.includes(liga.realm))
-    return daPlataforma.find((liga) => !LIGA_ESPECIAL.test(liga.id))?.id ?? 'Standard'
+export async function listarLigas(jogo: Jogo): Promise<LigasDoJogo> {
+    const dados = await carregarDadosTrade(jogo)
+    return { automatica: dados.ligaAutomatica, disponiveis: dados.ligas }
 }
 
 // Cache vencido ainda serve quando a API está fora. O app envelhece em vez de parar.

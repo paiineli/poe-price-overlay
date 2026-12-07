@@ -11,7 +11,7 @@
 
 **// how it works**
 
-with the game focused, `ctrl+d` sends a single `ctrl+c` to the client, reads the item text the game puts in the clipboard, and opens a small window next to the cursor. the clipboard goes back to whatever was there before.
+with the game focused, `ctrl+d` (or the hotkey picked in the settings) sends a single `ctrl+c` to the client, reads the item text the game puts in the clipboard, and opens a small window next to the cursor. the clipboard goes back to whatever was there before.
 
 ```
 ctrl+d → focused window check → ctrl+c → clipboard → item reader → overlay
@@ -44,7 +44,7 @@ the reader's output becomes a query for the official trade api, `/api/trade` for
 - **implicit and crafted modifiers start off.** the implicit comes with the base, and a crafted mod is something the buyer can put back on the bench
 - **rate limits are read, not guessed.** every response carries the current `X-Rate-Limit-Ip` rules and the client paces itself against them. a short wait is absorbed, a long one becomes a message on screen instead of a frozen window
 - **trade data is cached for a day** (stats, bases, leagues). when the api is down the last good copy is used, the app grows stale instead of going blank
-- **the league is picked on its own**, the current challenge league on pc. choosing another one comes with the settings screen
+- **the league is picked on its own**, the current challenge league on pc, unless another one is chosen in the settings
 
 **// poe.ninja**
 
@@ -56,13 +56,31 @@ anything priced by name skips the trade search: currency, fragments, divination 
 - **the trade stays one click away.** the ninja price is an average, so the listings can still be checked before buying or selling
 - **a miss falls back to the trade**, a white base or a poe 1 gem just runs the normal search
 
+**// settings**
+
+a click on the tray icon opens them. everything is saved to `configuracoes.json` in the app data folder and applies on the next check, no restart.
+
+- **league per game.** "automatic" follows the current challenge league, so a new league needs no change. a pinned league that ends falls back to automatic
+- **hotkey.** a letter or number needs `ctrl` or `alt` with it, otherwise typing in the chat would trigger checks. `ctrl+c` is refused, it is the key the app sends
+- **modifier minimum.** the percentage of each value used as the trade filter, 50 to 100
+- **start with windows**, installed version only
+
+**// installing**
+
+grab the latest build from [releases](https://github.com/paiineli/poe-price-overlay/releases).
+
+- **setup** installs for the current user, no admin prompt, and updates itself in the background. a new version is installed when the app closes, never in the middle of a map
+- **portable** is a single exe that runs from anywhere and shares the settings with the setup. it does not update itself
+
+windows smartscreen may warn on the first run, the builds are not code signed.
+
 **// roadmap**
 
 - [x] skeleton, global hotkey and item capture
 - [x] item reader for both games
 - [x] trade search and price list
 - [x] currency, rune and card prices from poe.ninja
-- [ ] settings, installer and auto update
+- [x] settings, installer and auto update
 
 **// running it**
 
@@ -74,14 +92,17 @@ npm run dev        # app with hot reload
 npm test           # item reader tests
 npm run typecheck
 npm run build
+npm run dist       # installer and portable exe in release/
 ```
 
-without the game open, the tray icon menu has a sample item for each game. `EXEMPLO_AO_ABRIR=poe1-moeda npm run dev` opens one on start (`poe1-raro`, `poe1-moeda`, `poe2-raro`, `poe2-moeda`).
+a `v*` tag pushed to github builds both on actions and attaches them to a draft release.
+
+without the game open, the tray icon menu has a sample item for each game. `EXEMPLO_AO_ABRIR=poe1-moeda npm run dev` opens one on start (`poe1-raro`, `poe1-moeda`, `poe2-raro`, `poe2-moeda`), and `EXEMPLO_AO_ABRIR=configuracoes` opens the settings.
 
 **// stack**
 
 `Electron` · `TypeScript` · `Vue 3` · `electron-vite` · `Vitest`<br>
-`uiohook-napi` · `koffi`
+`uiohook-napi` · `koffi` · `electron-builder` · `electron-updater`
 
 ---
 

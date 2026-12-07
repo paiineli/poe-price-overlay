@@ -1,0 +1,116 @@
+/* Componentes usados em mais de uma tela. Estilo de uma tela só fica no <style scoped> dela. */
+
+.botao {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-pequeno);
+    background: var(--superficie-2);
+    font-size: 0.8125rem;
+    transition: border-color var(--transicao), opacity var(--transicao);
+}
+
+.botao:hover:not(:disabled) {
+    border-color: var(--borda-forte);
+}
+
+.botao:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.botao-destaque {
+    border-color: transparent;
+    background: var(--destaque);
+    color: var(--sobre-destaque);
+    font-weight: 600;
+}
+
+.botao-destaque:hover:not(:disabled) {
+    border-color: transparent;
+}
+
+.campo {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-pequeno);
+    background: var(--superficie);
+    color: var(--texto);
+    font: inherit;
+    font-size: 0.8125rem;
+}
+
+.campo:focus-visible {
+    border-color: var(--destaque);
+}
+
+.mensagem {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--texto-suave);
+}
+
+.mensagem-erro {
+    padding: 10px 12px;
+    border-radius: var(--raio-pequeno);
+    background: var(--erro-suave);
+    color: var(--erro);
+}
+
+.painel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 1px solid var(--borda-forte);
+    border-radius: var(--raio);
+    background: var(--fundo);
+    overflow: hidden;
+}
+
+.painel-topo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--borda);
+    /* O topo arrasta a janela, e o botão dentro dele sai dessa regra. */
+    -webkit-app-region: drag;
+}
+
+.painel-corpo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    overflow-y: auto;
+}
+
+.marca {
+    font-family: var(--fonte-titulo);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.marca-ponto {
+    color: var(--destaque);
+}
+
+.botao-fechar {
+    -webkit-app-region: no-drag;
+    margin-left: auto;
+    padding: 4px 10px;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-pequeno);
+    background: var(--superficie-2);
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+    transition: color var(--transicao), border-color var(--transicao);
+}
+
+.botao-fechar:hover {
+    color: var(--texto);
+    border-color: var(--borda-forte);
+}
