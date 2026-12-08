@@ -1,10 +1,12 @@
 import { join } from 'node:path'
 import { app, Menu, nativeImage, Tray } from 'electron'
+import type { Aba } from '@compartilhado/ipc'
 import { ITENS_EXEMPLO, type ItemExemplo } from './itens-exemplo'
 
 interface AcoesBandeja {
     testarComExemplo: (exemplo: ItemExemplo) => void
     abrirConfiguracoes: () => void
+    mostrarAba: (aba: Aba) => void
 }
 
 // Fica numa variável do módulo, senão o coletor de lixo some com o ícone da bandeja.
@@ -19,6 +21,8 @@ export function criarBandeja(acoes: AcoesBandeja): void {
         Menu.buildFromTemplate([
             { label: 'PoE Price Overlay', enabled: false },
             { type: 'separator' },
+            { label: 'Cotação das moedas', click: () => acoes.mostrarAba('moedas') },
+            { label: 'Histórico', click: () => acoes.mostrarAba('historico') },
             { label: 'Configurações', click: acoes.abrirConfiguracoes },
             {
                 label: 'Testar com item de exemplo',

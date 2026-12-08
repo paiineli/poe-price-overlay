@@ -1,5 +1,5 @@
-import { lerModificador } from './modificadores'
-import type { Engastes, Influencia, Item, Raridade, Requisitos } from './tipos'
+import { lerCabecalho, lerModificador, type CabecalhoModificador } from './modificadores'
+import type { Engastes, Influencia, Item, Modificador, Raridade, Requisitos } from './tipos'
 
 export class ErroLeituraItem extends Error {}
 
@@ -70,7 +70,7 @@ export function lerItem(textoCopiado: string): Item {
     aplicarPropriedades(item)
 
     if (!RARIDADES_SEM_MODIFICADOR.includes(raridade)) {
-        item.modificadores = selecionarLinhasModificador(secoesModificador, raridade).map(lerModificador)
+        item.modificadores = selecionarSecoesModificador(secoesModificador, raridade).flatMap(lerSecaoModificador)
     }
 
     return item
@@ -193,9 +193,24 @@ function aplicarPropriedades(item: Item): void {
 }
 
 // O único termina com texto de ambientação, que parece bloco de mod. Ele é sempre o último, então sai.
-function selecionarLinhasModificador(secoes: string[][], raridade: Raridade): string[] {
+function selecionarSecoesModificador(secoes: string[][], raridade: Raridade): string[][] {
     const semAmbientacao = raridade === 'Unique' && secoes.length > 1 ? secoes.slice(0, -1) : secoes
-    return semAmbientacao.filter((secao) => !ehTextoDeUso(secao)).flat()
+    return semAmbientacao.filter((secao) => !ehTextoDeUso(secao))
+}
+
+// No texto avançado cada mod vem depois de um cabeçalho "{ ... }", que vale para todas as linhas dele.
+// Mod híbrido tem duas linhas sob o mesmo cabeçalho.
+function lerSecaoModificador(secao: string[]): Modificador[] {
+    const modificadores: Modificador[] = []
+    let cabecalho: CabecalhoModificador | undefined
+
+    for (const linha of secao) {
+        const lido = lerCabecalho(linha)
+        if (lido) cabecalho = lido
+        // Texto explicativo do jogo vem entre parênteses e não é mod.
+        else if (!/^\(.*\)$/.test(linha)) modificadores.push(lerModificador(linha, cabecalho))
+    }
+    return modificadores
 }
 
 // Instrução de uso ("Travel to this Map...", "Right click to drink...") é frase, e mod nunca termina com ponto.

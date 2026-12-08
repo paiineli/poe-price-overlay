@@ -1,24 +1,41 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { CONFIGURACOES_PADRAO, descreverAtalho, type Atalho, type Configuracoes, type LigasDoJogo } from '@compartilhado/configuracoes'
+import { CONFIGURACOES_PADRAO, type Atalho, type Configuracoes, type LigasDoJogo } from '@compartilhado/configuracoes'
+import type { EstadoAtualizacao, Sobre } from '@compartilhado/ipc'
 import { NOME_JOGO, type Jogo } from '@compartilhado/jogo'
 import { paraIpc } from '../formatacao'
+import Icone from './Icone.vue'
 
 const JOGOS: Jogo[] = ['poe1', 'poe2']
+const REPOSITORIO = 'https://github.com/paiineli/poe-price-overlay'
+
+const TEXTO_ATUALIZACAO: Record<EstadoAtualizacao, string> = {
+    desligada: 'atualização manual',
+    procurando: 'procurando versão nova',
+    atualizado: 'atualizado',
+    baixando: 'baixando versão nova',
+    pronta: 'versão nova pronta',
+    erro: 'sem conexão com o GitHub'
+}
 
 const configuracoes = reactive<Configuracoes>(structuredClone(CONFIGURACOES_PADRAO))
 const ligas = reactive<Partial<Record<Jogo, LigasDoJogo>>>({})
 const errosLiga = reactive<Partial<Record<Jogo, string>>>({})
+const sobre = ref<Sobre | null>(null)
 const carregando = ref(true)
 const gravandoAtalho = ref(false)
 const avisoAtalho = ref('')
 const salvando = ref(false)
 const salvo = ref(false)
 
-const textoAtalho = computed(() => (gravandoAtalho.value ? 'aperte a combinação...' : descreverAtalho(configuracoes.atalho)))
+const teclasAtalho = computed(() => {
+    const { atalho } = configuracoes
+    return [atalho.ctrl && 'Ctrl', atalho.shift && 'Shift', atalho.alt && 'Alt', atalho.tecla].filter((tecla): tecla is string => Boolean(tecla))
+})
 
 onMounted(async () => {
     Object.assign(configuracoes, await window.overlay.obterConfiguracoes())
+    sobre.value = await window.overlay.obterSobre()
     carregando.value = false
 
     // As ligas vêm da API do trade, e uma falha num jogo não pode travar a tela do outro.
@@ -66,7 +83,7 @@ function nomeDaTecla(codigo: string): string {
 }
 
 function motivoRecusa(atalho: Atalho): string {
-    // O app manda Ctrl+C para copiar o item, e o atalho igual a isso dispararia a si mesmo.
+    // O app manda Ctrl+Alt+C para copiar o item, e um atalho com C e Ctrl dispararia a si mesmo.
     if (atalho.tecla === 'C' && atalho.ctrl) return 'Ctrl + C é usado para copiar o item, escolha outra combinação.'
     // Letra ou número sem Ctrl ou Alt dispararia a consulta a cada vez que a pessoa digitasse no chat.
     if (!atalho.tecla.startsWith('F') && !atalho.ctrl && !atalho.alt) return 'Letras e números precisam de Ctrl ou Alt junto.'
@@ -81,22 +98,37 @@ async function salvar(): Promise<void> {
     setTimeout(() => (salvo.value = false), 2000)
 }
 
+function abrirRepositorio(): void {
+    window.overlay.abrirLink(REPOSITORIO)
+}
+
+function instalarAtualizacao(): void {
+    window.overlay.instalarAtualizacao()
+}
+
 function fechar(): void {
     window.overlay.fecharConfiguracoes()
 }
 </script>
 
 <template>
-    <main class="painel" @keydown="gravarAtalho">
-        <header class="painel-topo">
+    <main class="janela" @keydown="gravarAtalho">
+        <header class="janela-topo">
             <span class="marca">poe price<span class="marca-ponto">.</span></span>
-            <span class="titulo">configurações</span>
-            <button type="button" class="botao-fechar" aria-label="Fechar" @click="fechar">fechar</button>
+            <span class="selo">configurações</span>
+            <div class="acoes-topo">
+                <button type="button" class="botao-icone" title="Fechar" @click="fechar">
+                    <Icone nome="fechar" />
+                </button>
+            </div>
         </header>
 
-        <section v-if="!carregando" class="painel-corpo">
-            <fieldset class="grupo">
-                <legend class="grupo-titulo">liga</legend>
+        <section v-if="!carregando" class="janela-corpo">
+            <fieldset class="cartao secao">
+                <legend class="titulo-cartao">
+                    <span class="icone-quadro"><Icone nome="liga" /></span>
+                    liga
+                </legend>
                 <label v-for="jogo in JOGOS" :key="jogo" class="opcao">
                     <span class="opcao-rotulo">{{ NOME_JOGO[jogo] }}</span>
                     <select
@@ -112,70 +144,90 @@ function fechar(): void {
                 </label>
             </fieldset>
 
-            <fieldset class="grupo">
-                <legend class="grupo-titulo">atalho</legend>
-                <div class="opcao">
-                    <span class="opcao-rotulo">consultar preço</span>
-                    <button
-                        type="button"
-                        class="campo campo-atalho"
-                        :class="{ 'campo-atalho-gravando': gravandoAtalho }"
-                        @click="gravandoAtalho = true"
-                        @blur="gravandoAtalho = false"
-                    >
-                        {{ textoAtalho }}
-                    </button>
-                    <span v-if="avisoAtalho" class="opcao-ajuda opcao-erro">{{ avisoAtalho }}</span>
-                    <span v-else class="opcao-ajuda">Clique e aperte a nova combinação. Esc cancela.</span>
-                </div>
+            <fieldset class="cartao secao">
+                <legend class="titulo-cartao">
+                    <span class="icone-quadro"><Icone nome="teclado" /></span>
+                    atalho
+                </legend>
+                <button
+                    type="button"
+                    class="campo linha"
+                    :class="{ 'linha-gravando': gravandoAtalho }"
+                    @click="gravandoAtalho = true"
+                    @blur="gravandoAtalho = false"
+                >
+                    <span>consultar preço</span>
+                    <span v-if="gravandoAtalho" class="linha-valor">aperte a combinação...</span>
+                    <span v-else class="teclas">
+                        <span v-for="tecla in teclasAtalho" :key="tecla" class="tecla">{{ tecla }}</span>
+                    </span>
+                </button>
+                <span v-if="avisoAtalho" class="opcao-ajuda opcao-erro">{{ avisoAtalho }}</span>
+                <span v-else class="opcao-ajuda">Clique e aperte a nova combinação. Esc cancela.</span>
             </fieldset>
 
-            <fieldset class="grupo">
-                <legend class="grupo-titulo">busca no trade</legend>
-                <label class="opcao">
-                    <span class="opcao-rotulo">mínimo dos mods (%)</span>
-                    <input v-model.number="configuracoes.porcentagemMinimo" class="campo" type="number" min="50" max="100" step="5" />
-                    <span class="opcao-ajuda">Um mod de 100 com 90% busca itens a partir de 90.</span>
+            <fieldset class="cartao secao">
+                <legend class="titulo-cartao">
+                    <span class="icone-quadro"><Icone nome="filtro" /></span>
+                    preferências
+                </legend>
+                <label class="campo linha">
+                    <span>mínimo dos mods</span>
+                    <span class="porcentagem">
+                        <input v-model.number="configuracoes.porcentagemMinimo" type="range" min="50" max="100" step="5" class="faixa" />
+                        <span class="selo selo-destaque">{{ configuracoes.porcentagemMinimo }}%</span>
+                    </span>
                 </label>
-            </fieldset>
-
-            <fieldset class="grupo">
-                <legend class="grupo-titulo">sistema</legend>
-                <label class="opcao opcao-linha">
-                    <input v-model="configuracoes.iniciarComWindows" type="checkbox" />
+                <span class="opcao-ajuda">Um mod de 100 com 90% busca itens a partir de 90.</span>
+                <label class="campo linha">
                     <span>iniciar com o Windows</span>
+                    <input v-model="configuracoes.iniciarComWindows" type="checkbox" class="interruptor" />
                 </label>
             </fieldset>
+
+            <div v-if="sobre" class="cartao sobre">
+                <button type="button" class="icone-quadro sobre-icone" title="Abrir no GitHub" @click="abrirRepositorio">
+                    <Icone nome="github" :tamanho="18" />
+                </button>
+                <div class="sobre-texto">
+                    <strong>poe price overlay</strong>
+                    <span class="opcao-ajuda">v{{ sobre.versao }} · feito por paiineli</span>
+                </div>
+                <button v-if="sobre.atualizacao === 'pronta'" type="button" class="botao botao-primario sobre-botao" @click="instalarAtualizacao">
+                    <Icone nome="atualizar" :tamanho="13" />
+                    atualizar
+                </button>
+                <span
+                    v-else
+                    class="selo selo-ponto"
+                    :class="{ 'selo-ok': sobre.atualizacao === 'atualizado', 'selo-erro': sobre.atualizacao === 'erro' }"
+                >
+                    {{ TEXTO_ATUALIZACAO[sobre.atualizacao] }}
+                </span>
+            </div>
         </section>
 
         <footer class="rodape">
             <span v-if="salvo" class="rodape-salvo">salvo</span>
-            <button type="button" class="botao botao-destaque" :disabled="carregando || salvando" @click="salvar">salvar</button>
+            <button type="button" class="botao botao-primario" :disabled="carregando || salvando" @click="salvar">salvar</button>
         </footer>
     </main>
 </template>
 
 <style scoped>
-.titulo {
-    font-size: 0.75rem;
-    color: var(--texto-suave);
-}
-
-.grupo {
+.secao {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
     margin: 0;
-    padding: 0;
-    border: 0;
+    min-width: 0;
 }
 
-.grupo-titulo {
+/* legend dentro de fieldset ignora padding, o espaço do título vem da margem. */
+.secao legend {
+    float: left;
+    width: 100%;
     margin-bottom: 4px;
-    padding: 0;
-    font-family: var(--fonte-titulo);
-    font-size: 0.9375rem;
-    font-weight: 700;
 }
 
 .opcao {
@@ -184,20 +236,12 @@ function fechar(): void {
     gap: 6px;
 }
 
-.opcao-linha {
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.8125rem;
-    cursor: pointer;
-}
-
-.opcao-linha input {
-    accent-color: var(--destaque);
+.opcao + .opcao {
+    margin-top: 6px;
 }
 
 .opcao-rotulo {
-    font-size: 0.75rem;
+    font-size: 0.71875rem;
     color: var(--texto-suave);
 }
 
@@ -210,28 +254,113 @@ function fechar(): void {
     color: var(--erro);
 }
 
-.campo-atalho {
+.linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     text-align: left;
     cursor: pointer;
 }
 
-.campo-atalho-gravando {
+.linha-gravando {
     border-color: var(--destaque);
+    box-shadow: var(--foco);
+}
+
+.linha-valor {
     color: var(--destaque-texto);
+}
+
+.teclas {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.porcentagem {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.faixa {
+    width: 120px;
+    accent-color: var(--destaque);
+}
+
+/* Interruptor feito do checkbox nativo, sem marcação extra. */
+.interruptor {
+    flex: none;
+    position: relative;
+    appearance: none;
+    width: 34px;
+    height: 20px;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--superficie-2);
+    cursor: pointer;
+    transition: background var(--transicao);
+}
+
+.interruptor::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--texto-suave);
+    transition: transform var(--transicao), background var(--transicao);
+}
+
+.interruptor:checked {
+    background: var(--destaque);
+}
+
+.interruptor:checked::after {
+    background: var(--sobre-destaque);
+    transform: translateX(14px);
+}
+
+.sobre {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sobre-icone {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+}
+
+.sobre-texto {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font-size: 0.8125rem;
+}
+
+.sobre-botao {
+    min-height: 32px;
+    padding: 0 12px;
 }
 
 .rodape {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 16px;
+    padding: 12px 14px;
     border-top: 1px solid var(--borda);
 }
 
 .rodape .botao {
-    flex: 0 0 auto;
-    margin-left: auto;
-    min-width: 120px;
+    flex: 1;
 }
 
 .rodape-salvo {

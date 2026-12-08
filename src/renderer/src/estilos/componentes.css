@@ -1,17 +1,242 @@
 /* Componentes usados em mais de uma tela. Estilo de uma tela só fica no <style scoped> dela. */
 
-.botao {
+.janela {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 1px solid var(--borda-forte);
+    border-radius: var(--raio);
+    background: var(--fundo);
+    overflow: hidden;
+}
+
+.janela-topo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--borda);
+    /* O topo arrasta a janela, e os botões dentro dele saem dessa regra. */
+    -webkit-app-region: drag;
+}
+
+.janela-topo button,
+.janela-topo select {
+    -webkit-app-region: no-drag;
+}
+
+.janela-corpo {
     flex: 1;
-    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    overflow-y: auto;
+}
+
+.marca {
+    font-family: var(--fonte-titulo);
+    font-size: 1.0625rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+}
+
+.marca-ponto {
+    color: var(--destaque);
+}
+
+.acoes-topo {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.botao-icone {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
     border: 1px solid var(--borda);
     border-radius: var(--raio-pequeno);
+    background: var(--superficie);
+    color: var(--texto-suave);
+    transition: color var(--transicao), border-color var(--transicao);
+}
+
+.botao-icone:hover {
+    color: var(--texto);
+    border-color: var(--borda-forte);
+}
+
+.botao-icone[aria-pressed="true"] {
+    color: var(--destaque-texto);
+    border-color: var(--destaque);
+}
+
+.selo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
     background: var(--superficie-2);
+    color: var(--texto-suave);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.selo-destaque {
+    background: var(--destaque-suave);
+    color: var(--destaque-texto);
+}
+
+.selo-ok {
+    background: var(--ok-suave);
+    color: var(--ok);
+}
+
+.selo-erro {
+    background: var(--erro-suave);
+    color: var(--erro);
+}
+
+.selo-ponto::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Abas no estilo segmentado do lawllit: a ativa é invertida, não colorida. */
+.abas {
+    display: flex;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--superficie);
+}
+
+.aba {
+    flex: 1;
+    padding: 7px 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--texto-suave);
     font-size: 0.8125rem;
-    transition: border-color var(--transicao), opacity var(--transicao);
+    font-weight: 600;
+    transition: color var(--transicao), background var(--transicao);
+}
+
+.aba:hover {
+    color: var(--texto);
+}
+
+.aba[aria-pressed="true"] {
+    background: var(--texto);
+    color: var(--fundo);
+}
+
+.cartao {
+    padding: 14px;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-medio);
+    background: var(--superficie);
+}
+
+.rotulo {
+    font-size: 0.65625rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--destaque-texto);
+}
+
+.titulo-cartao {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    font-family: var(--fonte-titulo);
+    font-size: 0.9375rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.icone-quadro {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: var(--destaque-suave);
+    color: var(--destaque-texto);
+}
+
+.numero {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.chip {
+    padding: 4px 11px;
+    border: 1.5px solid var(--borda-forte);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--texto-suave);
+    font-size: 0.71875rem;
+    font-weight: 600;
+    transition: color var(--transicao), border-color var(--transicao), background var(--transicao);
+}
+
+button.chip:hover {
+    border-color: var(--texto);
+    color: var(--texto);
+}
+
+.chip[aria-pressed="true"] {
+    border-color: var(--texto);
+    background: var(--texto);
+    color: var(--fundo);
+}
+
+.chip-erro {
+    border-color: transparent;
+    background: var(--erro-suave);
+    color: var(--erro);
+}
+
+.botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 18px;
+    border: 1.5px solid var(--borda-forte);
+    border-radius: 999px;
+    background: transparent;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    transition: border-color var(--transicao), background var(--transicao), opacity var(--transicao);
 }
 
 .botao:hover:not(:disabled) {
-    border-color: var(--borda-forte);
+    border-color: var(--texto);
+}
+
+.botao:active:not(:disabled) {
+    transform: scale(0.98);
 }
 
 .botao:disabled {
@@ -19,30 +244,44 @@
     cursor: default;
 }
 
-.botao-destaque {
+.botao-primario {
     border-color: transparent;
     background: var(--destaque);
     color: var(--sobre-destaque);
-    font-weight: 600;
 }
 
-.botao-destaque:hover:not(:disabled) {
+.botao-primario:hover:not(:disabled) {
     border-color: transparent;
+    background: color-mix(in srgb, var(--destaque) 88%, var(--texto));
 }
 
 .campo {
     width: 100%;
-    padding: 8px 10px;
-    border: 1px solid var(--borda);
-    border-radius: var(--raio-pequeno);
-    background: var(--superficie);
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--borda-forte);
+    border-radius: 12px;
+    background: var(--fundo);
     color: var(--texto);
     font: inherit;
     font-size: 0.8125rem;
+    transition: border-color var(--transicao);
 }
 
 .campo:focus-visible {
     border-color: var(--destaque);
+    box-shadow: var(--foco);
+}
+
+.tecla {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid var(--borda-forte);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    background: var(--superficie-2);
+    font-size: 0.71875rem;
+    font-weight: 600;
 }
 
 .mensagem {
@@ -58,59 +297,50 @@
     color: var(--erro);
 }
 
-.painel {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    border: 1px solid var(--borda-forte);
-    border-radius: var(--raio);
-    background: var(--fundo);
-    overflow: hidden;
-}
-
-.painel-topo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--borda);
-    /* O topo arrasta a janela, e o botão dentro dele sai dessa regra. */
-    -webkit-app-region: drag;
-}
-
-.painel-corpo {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 16px;
-    overflow-y: auto;
-}
-
-.marca {
-    font-family: var(--fonte-titulo);
-    font-size: 1rem;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-}
-
-.marca-ponto {
-    color: var(--destaque);
-}
-
-.botao-fechar {
-    -webkit-app-region: no-drag;
-    margin-left: auto;
-    padding: 4px 10px;
-    border: 1px solid var(--borda);
-    border-radius: var(--raio-pequeno);
-    background: var(--superficie-2);
+.vazio {
+    padding: 28px 16px;
+    border: 2px dashed var(--borda-forte);
+    border-radius: var(--raio-medio);
     color: var(--texto-suave);
-    font-size: 0.75rem;
-    transition: color var(--transicao), border-color var(--transicao);
+    font-size: 0.8125rem;
+    text-align: center;
 }
 
-.botao-fechar:hover {
-    color: var(--texto);
-    border-color: var(--borda-forte);
+/* Barra que corre enquanto a busca está no ar, sem esconder o resultado anterior. */
+.carregando {
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, transparent, var(--destaque), transparent) 0 0 / 50% 100% no-repeat;
+    animation: correr 1s ease-in-out infinite;
+}
+
+@keyframes correr {
+    from {
+        background-position: -100% 0;
+    }
+    to {
+        background-position: 200% 0;
+    }
+}
+
+@keyframes surgir {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.surgir {
+    animation: surgir 220ms ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carregando,
+    .surgir {
+        animation: none;
+    }
 }

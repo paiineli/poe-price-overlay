@@ -4,15 +4,24 @@ import type { Jogo } from './jogo'
 export const Canal = {
     ItemCopiado: 'item:copiado',
     ItemFalhou: 'item:falhou',
+    MostrarAba: 'overlay:mostrar-aba',
     OcultarOverlay: 'overlay:ocultar',
+    FixarOverlay: 'overlay:fixar',
     PrepararConsulta: 'trade:preparar',
     BuscarPrecos: 'trade:buscar',
-    AbrirNoSite: 'trade:abrir-site',
+    ObterMercado: 'ninja:mercado',
+    AbrirLink: 'app:abrir-link',
+    CopiarTexto: 'app:copiar-texto',
+    ObterSobre: 'app:sobre',
+    InstalarAtualizacao: 'app:instalar-atualizacao',
+    AbrirConfiguracoes: 'configuracoes:abrir',
     ObterConfiguracoes: 'configuracoes:obter',
     SalvarConfiguracoes: 'configuracoes:salvar',
     ListarLigas: 'configuracoes:ligas',
     FecharConfiguracoes: 'configuracoes:fechar'
 } as const
+
+export type Aba = 'item' | 'moedas' | 'historico'
 
 export interface ItemCopiadoPayload {
     jogo: Jogo
@@ -24,4 +33,11 @@ export interface ItemCopiadoPayload {
 
 export interface ItemFalhouPayload {
     motivo: string
+}
+
+export type EstadoAtualizacao = 'desligada' | 'procurando' | 'atualizado' | 'baixando' | 'pronta' | 'erro'
+
+export interface Sobre {
+    versao: string
+    atualizacao: EstadoAtualizacao
 }

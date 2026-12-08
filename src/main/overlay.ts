@@ -1,11 +1,13 @@
 import { join } from 'node:path'
 import { BrowserWindow, screen } from 'electron'
 
-const LARGURA = 400
-const ALTURA = 600
+const LARGURA = 420
+const ALTURA = 680
 const DISTANCIA_CURSOR = 24
 
 let janela: BrowserWindow | null = null
+// Fixado, o overlay não some ao clicar no jogo nem pula para o cursor a cada item.
+let fixado = false
 // Mensagem enviada antes da tela carregar se perde. Todo envio espera esta promessa.
 let telaPronta: Promise<void> = Promise.resolve()
 
@@ -30,7 +32,9 @@ export function criarOverlay(): void {
     janela.setAlwaysOnTop(true, 'screen-saver')
 
     // Clicou de volta no jogo, o overlay some.
-    janela.on('blur', () => janela?.hide())
+    janela.on('blur', () => {
+        if (!fixado) janela?.hide()
+    })
 
     const webContents = janela.webContents
     telaPronta = new Promise((resolve) => webContents.once('did-finish-load', () => resolve()))
@@ -45,6 +49,10 @@ export function criarOverlay(): void {
 // Abre ao lado do cursor e troca de lado quando não cabe na tela.
 export function mostrarNoCursor(): void {
     if (!janela) return
+    if (fixado && janela.isVisible()) {
+        janela.showInactive()
+        return
+    }
 
     const cursor = screen.getCursorScreenPoint()
     const area = screen.getDisplayNearestPoint(cursor).workArea
@@ -58,6 +66,10 @@ export function mostrarNoCursor(): void {
     janela.setBounds({ x: Math.max(area.x, x), y, width: LARGURA, height: ALTURA })
     janela.show()
     janela.focus()
+}
+
+export function fixarOverlay(valor: boolean): void {
+    fixado = valor
 }
 
 export function ocultarOverlay(): void {

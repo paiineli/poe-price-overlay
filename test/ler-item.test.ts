@@ -115,6 +115,40 @@ describe('poe1', () => {
         expect(item.modificadores).toEqual([])
     })
 
+    it('texto avançado tira o cabeçalho e a faixa do tier', () => {
+        const item = lerItem(itemCopiado('poe1/aljava-avancada.txt'))
+
+        expect(item).toMatchObject({ classe: 'Quivers', nome: 'Vortex Bolt', base: 'Broadhead Arrow Quiver', nivelItem: 85 })
+        expect(item.modificadores).toHaveLength(7)
+        expect(item.modificadores[0]).toEqual({ texto: '10% increased Attack Speed', modelo: '#% increased Attack Speed', valores: [10], origem: 'implicito' })
+        expect(item.modificadores[1]).toEqual({
+            texto: '+128 to maximum Life',
+            modelo: '+# to maximum Life',
+            valores: [128],
+            origem: 'explicito',
+            afixo: 'prefixo',
+            tier: 2
+        })
+        expect(item.modificadores[2]).toMatchObject({ texto: 'Adds 12 to 20 Physical Damage to Attacks', valores: [12, 20], tier: 4 })
+        expect(item.modificadores[3]).toMatchObject({ origem: 'craftado', afixo: 'prefixo' })
+        expect(item.modificadores[3].tier).toBeUndefined()
+        expect(item.modificadores.slice(4).map((mod) => mod.afixo)).toEqual(['sufixo', 'sufixo', 'sufixo'])
+    })
+
+    it('texto avançado com mod híbrido e valor fixo', () => {
+        const item = lerItem(itemCopiado('poe1/elmo-avancado.txt'))
+
+        expect(item.influencias).toEqual(['Elder'])
+        expect(item.engastes).toEqual({ quantidade: 4, maiorLink: 4 })
+        expect(item.modificadores).toHaveLength(7)
+        expect(item.modificadores[0]).toMatchObject({
+            texto: 'Socketed Gems are Supported by Level 20 Concentrated Effect Support',
+            afixo: 'prefixo',
+            tier: 1
+        })
+        expect(item.modificadores[1]).toMatchObject({ texto: '23% increased Area Damage', afixo: 'prefixo', tier: 1 })
+    })
+
     it('marcações e nota', () => {
         const item = lerItem(itemCopiado('poe1/fraturado-sintetizado.txt'))
 

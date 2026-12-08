@@ -36,6 +36,7 @@ export interface RespostaFetch {
             indexed: string
             price: { amount: number; currency: string } | null
             account: { name: string; online: unknown }
+            whisper?: string
         }
     } | null)[]
 }

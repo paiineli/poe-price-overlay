@@ -37,19 +37,45 @@ export function sugerirFiltros(item: Item, indice: IndiceStats, fatorMinimo = 0.
     const preferirLocal = PROPRIEDADES_DE_ITEM_LOCAL.some((propriedade) => propriedade in item.propriedades)
     const filtros: FiltroModificador[] = []
 
-    for (const mod of item.modificadores) {
-        const encontrado = encontrarStat(mod, indice, preferirLocal)
+    const mods = item.modificadores
+    for (let indiceMod = 0; indiceMod < mods.length; indiceMod++) {
+        // Mod de duas linhas ("Grants Immunity to Bleeding..." e "...Corrupted Blood") é um stat só no trade,
+        // com as linhas separadas por quebra. A dupla é tentada antes da linha sozinha.
+        const dupla = juntarLinhas(mods[indiceMod], mods[indiceMod + 1])
+        const encontradoDupla = dupla && encontrarStat(dupla, indice, preferirLocal)
+        const mod = encontradoDupla ? dupla : mods[indiceMod]
+        const encontrado = encontradoDupla || encontrarStat(mod, indice, preferirLocal)
+        if (encontradoDupla) indiceMod++
         if (!encontrado) continue
 
         filtros.push({
             statId: encontrado.stat.id,
             texto: mod.texto,
             valor: encontrado.valor,
-            minimo: encontrado.valor > 0 ? Math.floor(encontrado.valor * fatorMinimo) : null,
-            ativo: !ORIGENS_DESLIGADAS.includes(mod.origem)
+            minimo: calcularMinimo(encontrado.valor, fatorMinimo),
+            ativo: !ORIGENS_DESLIGADAS.includes(mod.origem),
+            origem: mod.origem,
+            ...(mod.afixo && { afixo: mod.afixo }),
+            ...(mod.tier !== undefined && { tier: mod.tier })
         })
     }
     return filtros
+}
+
+function juntarLinhas(primeiro: Modificador, segundo: Modificador | undefined): Modificador | null {
+    if (!segundo || primeiro.origem !== segundo.origem) return null
+    return {
+        ...primeiro,
+        texto: `${primeiro.texto}\n${segundo.texto}`,
+        modelo: `${primeiro.modelo}\n${segundo.modelo}`,
+        valores: [...primeiro.valores, ...segundo.valores]
+    }
+}
+
+// Em valor pequeno a margem não chega a um ponto, e arredondar para baixo apagaria o filtro (+1 gema virava 0).
+function calcularMinimo(valor: number, fatorMinimo: number): number | null {
+    if (valor <= 0) return null
+    return valor - valor * fatorMinimo < 1 ? valor : Math.floor(valor * fatorMinimo)
 }
 
 // O trade guarda o lado positivo do stat ("+#% to X", "#% increased X") e o valor negativo vira o lado oposto.

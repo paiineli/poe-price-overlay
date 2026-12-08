@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Item, Modificador, OrigemModificador } from '@compartilhado/item'
+import type { Item } from '@compartilhado/item'
+import SeloTier from './SeloTier.vue'
 
 const props = defineProps<{ item: Item; mostrarModificadores: boolean }>()
 
@@ -8,99 +9,63 @@ const CLASSE_RARIDADE: Partial<Record<Item['raridade'], string>> = {
     Magic: 'raridade-magico',
     Rare: 'raridade-raro',
     Unique: 'raridade-unico',
-    Gem: 'raridade-gema'
-}
-
-// Origens que já ficam claras pelo bloco onde o mod aparece não ganham etiqueta.
-const ROTULO_ORIGEM: Partial<Record<OrigemModificador, string>> = {
-    encantamento: 'encantamento',
-    craftado: 'craftado',
-    fraturado: 'fraturado',
-    runa: 'runa',
-    profanado: 'profanado',
-    flagelo: 'flagelo'
+    Gem: 'raridade-gema',
+    Currency: 'raridade-moeda',
+    'Divination Card': 'raridade-moeda'
 }
 
 const classeRaridade = computed(() => CLASSE_RARIDADE[props.item.raridade] ?? '')
 
-// Fatos que mudam o preço, na ordem em que o jogador costuma ler.
-const fatos = computed(() => {
-    const { item } = props
-    const lista: string[] = []
-    if (item.nivelItem !== undefined) lista.push(`ilvl ${item.nivelItem}`)
-    if (item.tierMapa !== undefined) lista.push(`tier ${item.tierMapa}`)
-    if (item.nivelGema !== undefined) lista.push(`nível ${item.nivelGema}`)
-    if (item.qualidade) lista.push(`${item.qualidade}% qualidade`)
-    if (item.engastes) lista.push(item.engastes.maiorLink > 1 ? `${item.engastes.maiorLink}L` : `${item.engastes.quantidade}S`)
-    if (item.pilha) lista.push(`pilha ${item.pilha.atual}/${item.pilha.maximo}`)
-    lista.push(...item.influencias.map((influencia) => influencia.toLowerCase()))
-    if (item.sintetizado) lista.push('sintetizado')
-    if (item.fraturado) lista.push('fraturado')
-    if (item.naoIdentificado) lista.push('não identificado')
-    if (item.espelhado) lista.push('espelhado')
-    return lista
+const rotulo = computed(() => {
+    const partes = [props.item.classe]
+    if (props.item.nivelItem !== undefined) partes.push(`ilvl ${props.item.nivelItem}`)
+    if (props.item.pilha) partes.push(`pilha ${props.item.pilha.atual}/${props.item.pilha.maximo}`)
+    return partes.join(' · ')
 })
-
-const modificadoresBase = computed(() => props.item.modificadores.filter(ehDaBase))
-const modificadoresAdicionados = computed(() => props.item.modificadores.filter((mod) => !ehDaBase(mod)))
-
-function ehDaBase(mod: Modificador): boolean {
-    return mod.origem === 'implicito' || mod.origem === 'encantamento'
-}
 </script>
 
 <template>
-    <article class="item">
-        <header>
-            <span class="item-classe">{{ item.classe }}</span>
-            <h1 class="item-nome" :class="classeRaridade">{{ item.nome ?? item.base }}</h1>
-            <p v-if="item.nome" class="item-base">{{ item.base }}</p>
-        </header>
+    <article class="item cartao">
+        <span class="rotulo">{{ rotulo }}</span>
+        <h1 class="item-nome" :class="classeRaridade">{{ item.nome ?? item.base }}</h1>
+        <p v-if="item.nome" class="item-base">{{ item.base }}</p>
 
-        <ul v-if="fatos.length || item.corrompido" class="fatos">
-            <li v-for="fato in fatos" :key="fato" class="fato">{{ fato }}</li>
-            <li v-if="item.corrompido" class="fato fato-corrompido">corrompido</li>
-        </ul>
+        <div v-if="$slots.default" class="item-extra">
+            <slot />
+        </div>
 
-        <ul v-if="mostrarModificadores && modificadoresBase.length" class="modificadores modificadores-base">
-            <li v-for="(mod, indice) in modificadoresBase" :key="indice" class="modificador">
-                {{ mod.texto }}
-                <span v-if="ROTULO_ORIGEM[mod.origem]" class="modificador-origem">{{ ROTULO_ORIGEM[mod.origem] }}</span>
-            </li>
-        </ul>
-
-        <ul v-if="mostrarModificadores && modificadoresAdicionados.length" class="modificadores">
-            <li v-for="(mod, indice) in modificadoresAdicionados" :key="indice" class="modificador">
-                {{ mod.texto }}
-                <span v-if="ROTULO_ORIGEM[mod.origem]" class="modificador-origem">{{ ROTULO_ORIGEM[mod.origem] }}</span>
+        <ul v-if="mostrarModificadores && item.modificadores.length" class="modificadores">
+            <li
+                v-for="(mod, indice) in item.modificadores"
+                :key="indice"
+                class="modificador"
+                :class="{ 'modificador-base': mod.origem === 'implicito' || mod.origem === 'encantamento' }"
+            >
+                <SeloTier :tier="mod.tier" :afixo="mod.afixo" />
+                <span>{{ mod.texto }}</span>
             </li>
         </ul>
     </article>
 </template>
 
 <style scoped>
-.item {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
-.item-classe {
-    font-size: 0.75rem;
-    color: var(--texto-suave);
-}
-
 .item-nome {
-    margin: 2px 0 0;
+    margin: 4px 0 0;
     font-family: var(--fonte-titulo);
     font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
 }
 
 .item-base {
     margin: 2px 0 0;
+    font-size: 0.8125rem;
     color: var(--texto-suave);
+}
+
+.item-extra {
+    margin-top: 12px;
 }
 
 .raridade-magico {
@@ -119,49 +84,30 @@ function ehDaBase(mod: Modificador): boolean {
     color: var(--raridade-gema);
 }
 
-.fatos {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.fato {
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: var(--superficie-2);
-    color: var(--texto-suave);
-    font-size: 0.75rem;
-}
-
-.fato-corrompido {
-    background: var(--erro-suave);
-    color: var(--erro);
+.raridade-moeda {
+    color: var(--raridade-moeda);
 }
 
 .modificadores {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin: 0;
+    gap: 6px;
+    margin: 12px 0 0;
     padding: 12px 0 0;
     border-top: 1px solid var(--borda);
     list-style: none;
 }
 
-.modificadores-base .modificador {
-    color: var(--texto-suave);
-}
-
 .modificador {
-    font-size: 0.8125rem;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.78125rem;
+    line-height: 1.35;
+    color: var(--raridade-magico);
 }
 
-.modificador-origem {
-    margin-left: 6px;
-    font-size: 0.6875rem;
-    color: var(--destaque-texto);
+.modificador-base {
+    color: var(--texto-suave);
 }
 </style>

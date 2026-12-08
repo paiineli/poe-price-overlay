@@ -7,12 +7,13 @@ const INTERVALO_LEITURA_MS = 20
 // Todo item copiado começa com essa linha, é o que separa texto de item de qualquer outra coisa.
 const INICIO_TEXTO_ITEM = 'Item Class:'
 
-// Um Ctrl+C só, uma tecla e uma ação, como a GGG permite. O que estava copiado antes volta no fim.
+// Um Ctrl+Alt+C só, uma tecla e uma ação, como a GGG permite. O que estava copiado antes volta no fim.
+// O Alt pede o texto avançado, que traz tier, prefixo e sufixo de cada mod.
 export async function copiarItemSobCursor(): Promise<string | null> {
     const conteudoAnterior = await clipboard.readText()
     clipboard.clear()
 
-    uIOhook.keyTap(UiohookKey.C, [UiohookKey.Ctrl])
+    uIOhook.keyTap(UiohookKey.C, [UiohookKey.Ctrl, UiohookKey.Alt])
 
     try {
         const inicio = Date.now()

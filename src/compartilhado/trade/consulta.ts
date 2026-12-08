@@ -1,6 +1,6 @@
-import type { Item } from '../item'
+import type { Influencia, Item } from '../item'
 import type { Jogo } from '../jogo'
-import type { FiltroModificador } from './tipos'
+import type { FiltroItem, FiltroModificador } from './tipos'
 
 // Formato do corpo do POST /search do trade. Só os campos que o app usa.
 export interface ConsultaTrade {
@@ -14,7 +14,17 @@ export interface ConsultaTrade {
     sort: { price: 'asc' }
 }
 
-export function montarConsulta(jogo: Jogo, item: Item, base: string, filtros: FiltroModificador[]): ConsultaTrade {
+// Searing Exarch e Eater of Worlds são implícitos e já entram como mod. Só as seis clássicas têm filtro.
+const FILTRO_INFLUENCIA: Partial<Record<Influencia, string>> = {
+    Shaper: 'shaper_item',
+    Elder: 'elder_item',
+    Crusader: 'crusader_item',
+    Redeemer: 'redeemer_item',
+    Hunter: 'hunter_item',
+    Warlord: 'warlord_item'
+}
+
+export function montarConsulta(jogo: Jogo, item: Item, base: string, filtros: FiltroModificador[], filtrosItem: FiltroItem[]): ConsultaTrade {
     const consulta: ConsultaTrade = {
         query: {
             status: { option: 'online' },
@@ -32,17 +42,36 @@ export function montarConsulta(jogo: Jogo, item: Item, base: string, filtros: Fi
         adicionarFiltro(consulta, 'type_filters', 'rarity', { option: 'nonunique' })
     }
 
-    // Corrompido muda o preço de único, gema e mapa. No raro os mods já fazem esse papel.
-    if (['Unique', 'Gem'].includes(item.raridade) || item.tierMapa !== undefined) {
-        adicionarFiltro(consulta, 'misc_filters', 'corrupted', { option: String(item.corrompido) })
-    }
+    // No PoE 2 nível e qualidade do item moram no grupo de tipo, no PoE 1 no grupo de diversos.
+    const grupoNivel = jogo === 'poe2' ? 'type_filters' : 'misc_filters'
 
-    if (item.nivelGema !== undefined) adicionarFiltro(consulta, 'misc_filters', 'gem_level', { min: item.nivelGema })
-    if (item.tierMapa !== undefined) adicionarFiltro(consulta, 'map_filters', 'map_tier', { min: item.tierMapa, max: item.tierMapa })
-
-    // Só o PoE 1 tem link, e abaixo de 5L ele não pesa no preço.
-    if (jogo === 'poe1' && item.engastes && item.engastes.maiorLink >= 5) {
-        adicionarFiltro(consulta, 'socket_filters', 'links', { min: item.engastes.maiorLink })
+    for (const filtro of filtrosItem.filter((candidato) => candidato.ativo)) {
+        switch (filtro.chave) {
+            case 'nivelGema':
+                adicionarFiltro(consulta, 'misc_filters', 'gem_level', { min: item.nivelGema })
+                break
+            case 'tierMapa':
+                adicionarFiltro(consulta, 'map_filters', 'map_tier', { min: item.tierMapa, max: item.tierMapa })
+                break
+            case 'links':
+                adicionarFiltro(consulta, 'socket_filters', 'links', { min: item.engastes?.maiorLink })
+                break
+            case 'corrompido':
+                adicionarFiltro(consulta, 'misc_filters', 'corrupted', { option: String(item.corrompido) })
+                break
+            case 'qualidade':
+                adicionarFiltro(consulta, grupoNivel, 'quality', { min: item.qualidade })
+                break
+            case 'nivelItem':
+                adicionarFiltro(consulta, grupoNivel, 'ilvl', { min: item.nivelItem })
+                break
+            case 'influencias':
+                for (const influencia of item.influencias) {
+                    const nome = FILTRO_INFLUENCIA[influencia]
+                    if (nome) adicionarFiltro(consulta, 'misc_filters', nome, { option: 'true' })
+                }
+                break
+        }
     }
 
     return consulta

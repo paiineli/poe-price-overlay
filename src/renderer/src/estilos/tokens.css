@@ -1,4 +1,4 @@
-/* Tokens do tema escuro do lawllit, com os mesmos nomes. O overlay só tem tema escuro. */
+/* Nomes de token iguais aos do lawllit. A paleta é própria: preto frio e ouro, que conversa com a moldura dos itens do jogo. */
 
 @font-face {
     font-family: "Inter";
@@ -17,37 +17,42 @@
 :root {
     color-scheme: dark;
 
-    --fundo: #100f0e;
-    --superficie: #1c1a17;
-    --superficie-2: #26231f;
-    --borda: rgba(255, 240, 225, 0.09);
-    --borda-forte: rgba(255, 240, 225, 0.18);
-    --texto: #f7f3ee;
-    --texto-suave: #ada59b;
+    --fundo: #0c0d10;
+    --superficie: #15171c;
+    --superficie-2: #1d2027;
+    --borda: rgba(220, 225, 240, 0.08);
+    --borda-forte: rgba(220, 225, 240, 0.16);
+    --texto: #ece8df;
+    --texto-suave: #8b8f99;
 
-    --destaque: #ff5a1f;
-    --sobre-destaque: #170a04;
-    --destaque-texto: #ff8350;
-    --destaque-suave: rgba(255, 90, 31, 0.16);
+    --destaque: #d4a64a;
+    --sobre-destaque: #16110a;
+    --destaque-texto: #e6c27a;
+    --destaque-suave: rgba(212, 166, 74, 0.14);
 
-    --ok: #3dd68c;
-    --espera: #ffc266;
-    --andamento: #7aa7ff;
-    --erro: #ff7a90;
-    --erro-suave: rgba(255, 122, 144, 0.14);
+    --ok: #5fd39a;
+    --ok-suave: rgba(95, 211, 154, 0.14);
+    --espera: #f0c060;
+    --andamento: #8fa8ff;
+    --andamento-suave: rgba(143, 168, 255, 0.14);
+    --erro: #ff7a8a;
+    --erro-suave: rgba(255, 122, 138, 0.14);
 
-    /* Raridade reaproveita a paleta em vez de copiar as cores do jogo. */
-    --raridade-magico: var(--andamento);
-    --raridade-raro: var(--espera);
-    --raridade-unico: var(--destaque-texto);
-    --raridade-gema: var(--ok);
+    /* Raridade nas cores que o jogador já conhece do jogo, só ajustadas para o fundo escuro. */
+    --raridade-magico: #8fa8ff;
+    --raridade-raro: #eedc82;
+    --raridade-unico: #d08a4e;
+    --raridade-gema: #3fc8a8;
+    --raridade-moeda: #c8b68a;
 
     --fonte-titulo: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
     --fonte-texto: "Inter", system-ui, "Segoe UI", sans-serif;
     --fonte-codigo: ui-monospace, Consolas, monospace;
 
     /* Raios menores que os do site, a janela do overlay é pequena. */
-    --raio: 14px;
-    --raio-pequeno: 8px;
+    --raio: 20px;
+    --raio-medio: 16px;
+    --raio-pequeno: 10px;
     --transicao: 160ms ease;
+    --foco: 0 0 0 3px color-mix(in srgb, var(--destaque) 45%, transparent);
 }

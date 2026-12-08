@@ -13,6 +13,8 @@ export type OrigemModificador =
     | 'profanado'
     | 'flagelo'
 
+export type Afixo = 'prefixo' | 'sufixo'
+
 export interface Modificador {
     // Linha como aparece no jogo, sem a marcação de origem.
     texto: string
@@ -20,6 +22,9 @@ export interface Modificador {
     modelo: string
     valores: number[]
     origem: OrigemModificador
+    // Prefixo, sufixo e tier só vêm no texto avançado (Ctrl+Alt+C).
+    afixo?: Afixo
+    tier?: number
 }
 
 export interface Requisitos {

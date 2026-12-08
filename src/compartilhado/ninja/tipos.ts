@@ -24,6 +24,19 @@ export interface CotacaoNinja {
     quantidade: number
 }
 
+// "1 divine = 209 chaos".
+export interface Cambio {
+    de: string
+    para: string
+    quantia: number
+}
+
+export interface Mercado {
+    liga: string
+    cambio: Cambio
+    moedas: CotacaoNinja[]
+}
+
 export interface Valor {
     quantia: number
     moeda: string

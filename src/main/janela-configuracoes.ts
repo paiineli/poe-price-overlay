@@ -13,7 +13,7 @@ export function abrirConfiguracoes(): void {
 
     janela = new BrowserWindow({
         width: 460,
-        height: 640,
+        height: 790,
         frame: false,
         transparent: true,
         resizable: false,

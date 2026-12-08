@@ -10,9 +10,9 @@ const pilha = computed(() => escolherExibicao(props.cotacao, props.cotacao.valor
 </script>
 
 <template>
-    <div class="cotacao">
-        <span class="cotacao-fonte">poe.ninja</span>
-        <p class="cotacao-valor">{{ formatarValor(unidade[0]) }}</p>
+    <div class="cotacao cartao surgir">
+        <span class="rotulo">poe.ninja</span>
+        <p class="cotacao-valor numero">{{ formatarValor(unidade[0]) }}</p>
         <p class="cotacao-conversao">≈ {{ formatarValor(unidade[1]) }} cada</p>
 
         <p v-if="cotacao.quantidade > 1" class="cotacao-pilha">
@@ -22,38 +22,25 @@ const pilha = computed(() => escolherExibicao(props.cotacao, props.cotacao.valor
 </template>
 
 <style scoped>
-.cotacao {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 14px 16px;
-    border: 1px solid var(--borda);
-    border-radius: var(--raio-pequeno);
-    background: var(--superficie);
-}
-
-.cotacao-fonte {
-    font-size: 0.6875rem;
-    color: var(--texto-suave);
-}
-
 .cotacao-valor {
-    margin: 0;
-    font-family: var(--fonte-titulo);
-    font-size: 1.5rem;
-    font-weight: 800;
+    margin: 6px 0 0;
+    font-size: 1.75rem;
+    line-height: 1.1;
     color: var(--destaque-texto);
 }
 
-.cotacao-conversao,
-.cotacao-pilha {
-    margin: 0;
+.cotacao-conversao {
+    margin: 2px 0 0;
     font-size: 0.8125rem;
     color: var(--texto-suave);
 }
 
 .cotacao-pilha {
-    margin-top: 8px;
+    margin: 10px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--borda);
+    font-size: 0.8125rem;
+    color: var(--texto-suave);
 }
 
 .cotacao-pilha strong {

@@ -1,4 +1,4 @@
-import type { Item } from '../item'
+import type { Afixo, Item, OrigemModificador } from '../item'
 import type { Jogo } from '../jogo'
 import type { CotacaoNinja } from '../ninja'
 
@@ -16,11 +16,24 @@ export interface FiltroModificador {
     valor: number
     minimo: number | null
     ativo: boolean
+    origem: OrigemModificador
+    afixo?: Afixo
+    tier?: number
+}
+
+// Propriedades do item que viram filtro além dos mods. O jogador liga e desliga cada uma.
+export type ChaveFiltroItem = 'nivelItem' | 'qualidade' | 'nivelGema' | 'tierMapa' | 'links' | 'corrompido' | 'influencias'
+
+export interface FiltroItem {
+    chave: ChaveFiltroItem
+    rotulo: string
+    ativo: boolean
 }
 
 export interface ConsultaPreparada {
     liga: string
     filtros: FiltroModificador[]
+    filtrosItem: FiltroItem[]
     // Preenchida quando o item tem preço por nome no poe.ninja. Aí o trade só busca se o jogador pedir.
     cotacao: CotacaoNinja | null
 }
@@ -30,6 +43,7 @@ export interface PedidoBusca {
     liga: string
     item: Item
     filtros: FiltroModificador[]
+    filtrosItem: FiltroItem[]
 }
 
 export interface Anuncio {
@@ -39,6 +53,8 @@ export interface Anuncio {
     vendedor: string
     online: boolean
     indexadoEm: string
+    // Mensagem pronta que o trade monta para colar no chat do jogo.
+    whisper: string | null
 }
 
 export interface ResultadoBusca {

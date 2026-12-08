@@ -2,17 +2,19 @@ import type { LigasDoJogo } from '@compartilhado/configuracoes'
 import type { Item } from '@compartilhado/item'
 import type { Jogo } from '@compartilhado/jogo'
 import { falha, sucesso, type Resultado } from '@compartilhado/resultado'
+import type { Mercado } from '@compartilhado/ninja'
 import {
     montarConsulta,
     resolverBase,
     sugerirFiltros,
+    sugerirFiltrosItem,
     type Anuncio,
     type ConsultaPreparada,
     type PedidoBusca,
     type ResultadoBusca
 } from '@compartilhado/trade'
 import { obterConfiguracoes } from '../configuracoes'
-import { cotarNoNinja } from '../ninja/cotacoes-ninja'
+import { cotarNoNinja, obterMercadoNinja } from '../ninja/cotacoes-ninja'
 import { ANUNCIOS_POR_FETCH, buscarAnuncios, enderecoSite, ErroTrade, pesquisar, type RespostaFetch } from './cliente-trade'
 import { carregarDadosTrade, ligaEmUso, listarLigas } from './dados-trade'
 import { LimiteAtingido } from './limite-requisicoes'
@@ -24,8 +26,18 @@ export async function prepararConsulta(jogo: Jogo, item: Item): Promise<Resultad
         return {
             liga,
             filtros: sugerirFiltros(item, dados.indiceStats, obterConfiguracoes().porcentagemMinimo / 100),
+            filtrosItem: sugerirFiltrosItem(jogo, item),
             cotacao: await cotarNoNinja(jogo, liga, item)
         }
+    })
+}
+
+export async function obterMercado(jogo: Jogo): Promise<Resultado<Mercado>> {
+    return tratarErros(async () => {
+        const liga = ligaEmUso(jogo, await carregarDadosTrade(jogo))
+        const mercado = await obterMercadoNinja(jogo, liga)
+        if (!mercado) throw new ErroTrade('O poe.ninja não respondeu. Tente de novo em instantes.')
+        return mercado
     })
 }
 
@@ -37,7 +49,7 @@ export async function buscarPrecos(pedido: PedidoBusca): Promise<Resultado<Resul
     return tratarErros(async () => {
         const dados = await carregarDadosTrade(pedido.jogo)
         const base = resolverBase(pedido.item, dados.bases)
-        const consulta = montarConsulta(pedido.jogo, pedido.item, base, pedido.filtros)
+        const consulta = montarConsulta(pedido.jogo, pedido.item, base, pedido.filtros, pedido.filtrosItem)
 
         const busca = await pesquisar(pedido.jogo, pedido.liga, consulta)
         const ids = busca.result.slice(0, ANUNCIOS_POR_FETCH)
@@ -57,7 +69,8 @@ function lerAnuncios(resposta: RespostaFetch): Anuncio[] {
             vendedor: listing.account.name,
             // O trade manda um objeto quando a conta está online e null quando não está.
             online: Boolean(listing.account.online),
-            indexadoEm: listing.indexed
+            indexadoEm: listing.indexed,
+            whisper: listing.whisper ?? null
         }))
 }
 

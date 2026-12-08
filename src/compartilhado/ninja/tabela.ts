@@ -1,5 +1,5 @@
 import type { Item } from '../item'
-import type { CotacaoNinja, RespostaNinja, TabelaNinja, Valor } from './tipos'
+import type { Cambio, CotacaoNinja, RespostaNinja, TabelaNinja, Valor } from './tipos'
 
 // Raridade que tem preço por nome. Mágico, raro e único dependem dos mods e vão sempre para o trade.
 const RARIDADES_SEM_COTACAO = ['Magic', 'Rare', 'Unique']
@@ -31,19 +31,32 @@ export function cotar(tabela: TabelaNinja, item: Item): CotacaoNinja | null {
     const candidatos = [item.base, nivel ? `${item.base} (Level ${parseInt(nivel, 10)})` : null]
 
     for (const nome of candidatos) {
-        const preco = nome ? tabela.precos.get(nome) : undefined
-        if (!nome || !preco) continue
-        return {
-            nome,
-            valor: preco.valor,
-            moedaPrincipal: tabela.moedaPrincipal,
-            moedaSecundaria: tabela.moedaSecundaria,
-            taxaSecundaria: tabela.taxaSecundaria,
-            volume: preco.volume,
-            quantidade: item.pilha?.atual ?? 1
-        }
+        const cotacao = nome ? cotarPorNome(tabela, nome, item.pilha?.atual ?? 1) : null
+        if (cotacao) return cotacao
     }
     return null
+}
+
+export function cotarPorNome(tabela: TabelaNinja, nome: string, quantidade = 1): CotacaoNinja | null {
+    const preco = tabela.precos.get(nome)
+    if (!preco) return null
+    return {
+        nome,
+        valor: preco.valor,
+        moedaPrincipal: tabela.moedaPrincipal,
+        moedaSecundaria: tabela.moedaSecundaria,
+        taxaSecundaria: tabela.taxaSecundaria,
+        volume: preco.volume,
+        quantidade
+    }
+}
+
+// A troca grande do dia, sempre na direção que dá número maior que 1: "1 divine = 209 chaos".
+export function cambioDoDia(tabela: TabelaNinja): Cambio {
+    const { moedaPrincipal, moedaSecundaria, taxaSecundaria } = tabela
+    return taxaSecundaria < 1
+        ? { de: moedaSecundaria, para: moedaPrincipal, quantia: taxaSecundaria > 0 ? 1 / taxaSecundaria : 0 }
+        : { de: moedaPrincipal, para: moedaSecundaria, quantia: taxaSecundaria }
 }
 
 // O preço do item e a taxa do dia vêm de cálculos diferentes, e o próprio Divine Orb dá 0,9999 div.

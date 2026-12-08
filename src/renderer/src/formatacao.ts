@@ -11,7 +11,11 @@ const SIGLA_MOEDA: Record<string, string> = {
 
 export function formatarPreco(valor: number | null, moeda: string | null): string {
     if (valor === null || moeda === null) return 'sem preço'
-    return `${formatarQuantia(valor)} ${SIGLA_MOEDA[moeda] ?? moeda}`
+    return `${formatarQuantia(valor)} ${siglaMoeda(moeda)}`
+}
+
+export function siglaMoeda(moeda: string): string {
+    return SIGLA_MOEDA[moeda] ?? moeda
 }
 
 export function formatarValor(valor: Valor): string {

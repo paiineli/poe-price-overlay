@@ -10,7 +10,7 @@
 ## O que é
 
 Overlay de consulta de preço para Path of Exile 1 e 2. Com o jogo em foco, o atalho (padrão `Ctrl+D`) manda
-um `Ctrl+C` ao jogo, lê o texto do item na área de transferência e abre uma janela ao lado
+um `Ctrl+Alt+C` ao jogo, lê o texto do item na área de transferência e abre uma janela ao lado
 do cursor. O jogo é detectado pelo título da janela (`Path of Exile` ou `Path of Exile 2`).
 
 O PoE 1 é testado primeiro porque o PoE 2 só fica gratuito em 11/12/2026. Tudo que muda
@@ -31,7 +31,8 @@ resources/           ícones
 
 Fluxo: `atalho → jogoEmFoco → copiarItemSobCursor → lerItem → enviarParaOverlay → App.vue`.
 
-Preço: `PainelPrecos.vue → prepararConsulta (filtros sugeridos) → buscarPrecos → search + fetch do trade`.
+Preço: `AbaItem.vue → prepararConsulta (filtros sugeridos) → buscarPrecos → search + fetch do trade`.
+O overlay tem três abas (`item`, `moedas`, `historico`) em `App.vue`. O histórico vive só na memória da janela.
 O que monta a busca (`compartilhado/trade`) é puro e testado. O que fala com a rede fica em `main/trade`.
 
 ## Fases
@@ -44,7 +45,7 @@ O que monta a busca (`compartilhado/trade`) é puro e testado. O que fala com a 
 
 ## Regras do jogo que não podem ser quebradas
 
-- **Uma tecla, uma ação.** O atalho manda exatamente um `Ctrl+C`. Nada de macro, nada de
+- **Uma tecla, uma ação.** O atalho manda exatamente um `Ctrl+Alt+C`. Nada de macro, nada de
   sequência de teclas.
 - **Nunca ler memória do jogo nem a tela.** A única entrada é o texto que o jogo copia.
 - **Respeitar o rate limit do trade** lendo os cabeçalhos `X-Rate-Limit-*`. Estourar dá
@@ -58,6 +59,10 @@ O que monta a busca (`compartilhado/trade`) é puro e testado. O que fala com a 
   texto que chega no `Ctrl+C`, não são traduzidos. Os campos do nosso tipo são em português
   (`raridade`, `nivelItem`, `influencias`, `engastes`).
 - Arquivo em kebab-case (`copiar-item.ts`), componente Vue em PascalCase (`CartaoItem.vue`).
+- Paleta própria, preto frio e ouro (`--destaque: #d4a64a`), aprovada para não lembrar o laranja
+  do lawllit nem o Claude Code. O resto do caráter vem do lawllit: pílula, peso 800 com tracking
+  negativo, aba ativa invertida, cartão chapado sem brilho. Componentes comuns em `estilos/componentes.css`.
+- Ícones no traço Lucide, desenhados em `componentes/Icone.vue`. Ícone novo entra lá.
 - Tokens CSS com os mesmos nomes do `lawllit.css` (`--fundo`, `--superficie`, `--destaque`,
   `--texto-suave`). Cor nova entra como token, nunca solta no componente.
 - Sem CSS inline e sem framework de CSS. Estilo do componente em `<style scoped>`.
@@ -76,6 +81,9 @@ realmente não cabem. Três nunca.
 
 - **A ordem dos blocos é a regra.** Propriedades e requisitos vêm antes do `Item Level`,
   modificadores depois. Não manter lista de nomes de propriedade para separar os blocos.
+- **O app pede o texto avançado** (`Ctrl+Alt+C`). Cabeçalho `{ ... }` dá origem, prefixo, sufixo e tier
+  às linhas abaixo dele. A faixa `(115-129)` e o `— Unscalable Value` saem antes de montar o modelo.
+  O texto simples continua sendo lido.
 - **Último bloco do único é ambientação** e sai.
 - **Bloco em que toda linha termina com ponto é instrução de uso** e sai.
 - **Todo bug de leitura vira teste.** O texto copiado entra em `test/itens/<jogo>/` e ganha
@@ -88,13 +96,21 @@ realmente não cabem. Três nunca.
 - **Limite lido dos cabeçalhos `X-Rate-Limit-Ip`** a cada resposta, por política (busca, fetch, dados).
   Espera curta é absorvida, acima de 10s vira mensagem. Nunca tentar de novo antes do `Retry-After`.
 - **Filtro começa com a porcentagem das configurações** (padrão 90%). Implícito, encantamento e craftado começam desligados.
+  Valor em que a margem não chega a um ponto fica com o próprio valor como mínimo.
+- **Mod de duas linhas é um stat só no trade**, com as linhas separadas por `
+`. A dupla é tentada antes da linha sozinha.
+- **Propriedades do item viram chips** (`sugerirFiltrosItem`): links, influência, corrompido, qualidade, ilvl, nível de gema
+  e tier de mapa. Liga o que pesa no preço daquele tipo de item.
+- **A busca é automática.** Sai ao abrir e de novo 700ms depois da última mudança de filtro. Só a busca mais recente
+  mexe na tela.
+- **Whisper vai para a área de transferência** pelo main. O app nunca digita no jogo.
 - **Único busca pelo nome**, sem filtro de mod.
 - **Cache de stats, bases e ligas por 24h** em `%APPDATA%/PoE Price Overlay/cache`. Cache vencido
   ainda serve quando a API falha.
-- **O overlay só abre endereço de `https://www.pathofexile.com/`.** O main confere antes do `openExternal`.
+- **A tela só abre o trade oficial e o repositório do app.** O main confere a origem antes do `openExternal`.
 - **Objeto reativo do Vue não passa no IPC.** Usar `paraIpc` antes de `invoke`.
 - `EXEMPLO_AO_ABRIR=<chave>` abre um item de `main/itens-exemplo.ts` na subida (`poe1-raro`,
-  `poe1-moeda`, `poe2-raro`, `poe2-moeda`) ou a tela de configurações (`configuracoes`), só fora
+  `poe1-avancado`, `poe1-moeda`, `poe2-raro`, `poe2-moeda`), uma aba (`moedas`, `historico`) ou as configurações (`configuracoes`), só fora
   do app empacotado.
 
 ## poe.ninja
@@ -114,7 +130,7 @@ realmente não cabem. Três nunca.
 - **O main valida antes de gravar** (`validar` em `main/index.ts`), porque o hook de teclado lê o
   arquivo e não pode receber tecla que o uiohook não conhece.
 - Liga vazia significa automática: a chave sai do arquivo em vez de guardar o nome.
-- Atalho com letra ou número exige `Ctrl` ou `Alt`. `Ctrl+C` é recusado, é a tecla que o app manda.
+- Atalho com letra ou número exige `Ctrl` ou `Alt`. `Ctrl+C` é recusado, colide com a tecla que o app manda.
 - A tela de configurações é o mesmo `index.html` do overlay, aberto com `#configuracoes`.
 - Estilo usado por mais de uma tela fica em `renderer/src/estilos/componentes.css`.
 

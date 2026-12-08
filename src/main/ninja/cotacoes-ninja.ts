@@ -1,7 +1,7 @@
 import { app } from 'electron'
 import type { Item } from '@compartilhado/item'
 import type { Jogo } from '@compartilhado/jogo'
-import { cotar, montarTabela, type CotacaoNinja, type RespostaNinja, type TabelaNinja } from '@compartilhado/ninja'
+import { cambioDoDia, cotar, cotarPorNome, montarTabela, type CotacaoNinja, type Mercado, type RespostaNinja, type TabelaNinja } from '@compartilhado/ninja'
 
 const ENDERECO: Record<Jogo, string> = {
     poe1: 'https://poe.ninja/poe1/api/economy/exchange/current/overview',
@@ -16,6 +16,12 @@ const CATEGORIAS: Record<Jogo, string[]> = {
 
 // O jogador pensa em div e na moeda de troca do dia a dia, chaos no PoE 1 e exalted no PoE 2.
 const MOEDA_SECUNDARIA: Record<Jogo, string> = { poe1: 'divine', poe2: 'exalted' }
+
+// As moedas que o jogador troca no dia a dia. A moeda base do jogo fica de fora, ela é a unidade das outras.
+const MOEDAS_DO_MERCADO: Record<Jogo, string[]> = {
+    poe1: ['Divine Orb', 'Exalted Orb', 'Mirror of Kalandra', 'Orb of Annulment', 'Orb of Alchemy', 'Vaal Orb', 'Orb of Fusing', 'Chromatic Orb', "Gemcutter's Prism", 'Orb of Scouring'],
+    poe2: ['Exalted Orb', 'Chaos Orb', 'Mirror of Kalandra', 'Orb of Annulment', 'Orb of Alchemy', 'Regal Orb', 'Vaal Orb', "Gemcutter's Prism", "Artificer's Orb", 'Orb of Chance']
+}
 
 // O poe.ninja recalcula os preços a cada poucos minutos. Quinze minutos de cache não perdem nada.
 const VALIDADE_MS = 15 * 60 * 1000
@@ -35,6 +41,17 @@ const carregando = new Map<string, Promise<TabelaNinja | null>>()
 export async function cotarNoNinja(jogo: Jogo, liga: string, item: Item): Promise<CotacaoNinja | null> {
     const tabela = await obterTabela(jogo, liga)
     return tabela ? cotar(tabela, item) : null
+}
+
+export async function obterMercadoNinja(jogo: Jogo, liga: string): Promise<Mercado | null> {
+    const tabela = await obterTabela(jogo, liga)
+    if (!tabela) return null
+    return {
+        liga,
+        cambio: cambioDoDia(tabela),
+        // Moeda que o poe.ninja não lista na liga só fica de fora.
+        moedas: MOEDAS_DO_MERCADO[jogo].map((nome) => cotarPorNome(tabela, nome)).filter((cotacao) => cotacao !== null)
+    }
 }
 
 async function obterTabela(jogo: Jogo, liga: string): Promise<TabelaNinja | null> {

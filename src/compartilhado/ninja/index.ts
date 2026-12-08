@@ -1,2 +1,2 @@
-export { cotar, escolherExibicao, montarTabela } from './tabela'
-export type { CotacaoNinja, RespostaNinja, TabelaNinja, Valor } from './tipos'
+export { cambioDoDia, cotar, cotarPorNome, escolherExibicao, montarTabela } from './tabela'
+export type { Cambio, CotacaoNinja, Mercado, RespostaNinja, TabelaNinja, Valor } from './tipos'

@@ -37,6 +37,43 @@ Item Level: 86
 +20% to Fire Resistance (crafted)`
     },
     {
+        chave: 'poe1-avancado',
+        rotulo: 'PoE 1, elmo raro (texto avançado)',
+        jogo: 'poe1',
+        texto: `Item Class: Helmets
+Rarity: Rare
+Skull Horn
+Ancient Mask
+--------
+Evasion Rating: 626 (augmented)
+Energy Shield: 126 (augmented)
+--------
+Requirements:
+Level: 78
+Dex: 155
+Int: 116
+--------
+Sockets: G-W-G-W 
+--------
+Item Level: 86
+--------
+{ Prefix Modifier "The Elder's" (Tier: 1) — Damage, Gem }
+Socketed Gems are Supported by Level 20 Concentrated Effect Support — Unscalable Value
+23(23-25)% increased Area Damage
+{ Prefix Modifier "Fecund" (Tier: 1) — Life }
++136(130-144) to maximum Life
+{ Prefix Modifier "Illusory" (Tier: 1) — Defences, Evasion, Energy Shield }
+100(92-100)% increased Evasion and Energy Shield
+{ Suffix Modifier "of the Lightning" (Tier: 2) — Elemental, Lightning, Resistance }
++43(42-45)% to Lightning Resistance
+{ Suffix Modifier "of the Polymath" (Tier: 1) — Attribute }
++56(56-60) to Intelligence
+{ Suffix Modifier "of Exile" (Tier: 2) — Chaos, Resistance }
++26(26-30)% to Chaos Resistance
+--------
+Elder Item`
+    },
+    {
         chave: 'poe1-moeda',
         rotulo: 'PoE 1, divine orb',
         jogo: 'poe1',
