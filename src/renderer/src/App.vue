@@ -1,191 +1,209 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { CONFIGURACOES_PADRAO, descreverAtalho } from '@compartilhado/configuracoes'
-import type { Aba, ItemCopiadoPayload } from '@compartilhado/ipc'
+import type { ItemCopiadoPayload, Pagina } from '@compartilhado/ipc'
 import { NOME_JOGO, type Jogo } from '@compartilhado/jogo'
-import AbaHistorico from './componentes/AbaHistorico.vue'
-import AbaItem from './componentes/AbaItem.vue'
-import AbaMoedas from './componentes/AbaMoedas.vue'
-import Creditos from './componentes/Creditos.vue'
-import Icone from './componentes/Icone.vue'
-import { formatarQuantia, siglaMoeda } from './formatacao'
-import { LIMITE_HISTORICO, type EntradaHistorico } from './historico'
+import { escolherExibicao } from '@compartilhado/ninja'
+import BarraTitulo from './componentes/BarraTitulo.vue'
+import Logo from './componentes/Logo.vue'
+import MenuLateral from './componentes/MenuLateral.vue'
+import { LIMITE_HISTORICO, type ConsultaAtual } from './consulta'
+import { acompanharLimite, carregarMercado } from './estado'
+import { formatarValor, paraIpc } from './formatacao'
+import PaginaBulk from './paginas/PaginaBulk.vue'
+import PaginaConfiguracoes from './paginas/PaginaConfiguracoes.vue'
+import PaginaConsulta from './paginas/PaginaConsulta.vue'
+import PaginaHistorico from './paginas/PaginaHistorico.vue'
+import PaginaMoedas from './paginas/PaginaMoedas.vue'
 
-const ABAS: { valor: Aba; rotulo: string }[] = [
-    { valor: 'item', rotulo: 'item' },
-    { valor: 'moedas', rotulo: 'moedas' },
-    { valor: 'historico', rotulo: 'histórico' }
-]
+const TITULOS: Record<Pagina, string> = {
+    consulta: 'consulta de preço',
+    bulk: 'troca em pilha',
+    moedas: 'moedas',
+    historico: 'histórico',
+    configuracoes: 'configurações'
+}
 
-const aba = ref<Aba>('item')
-const copiado = ref<ItemCopiadoPayload | null>(null)
+const pagina = ref<Pagina>('consulta')
+const atual = ref<ConsultaAtual | null>(null)
+const historico = ref<ConsultaAtual[]>([])
 const falha = ref<string | null>(null)
-// Muda a cada item aberto e recria a aba do item, o que descarta a busca do item anterior.
-const numeroCopia = ref(0)
-const fixado = ref(false)
 const atalho = ref(descreverAtalho(CONFIGURACOES_PADRAO.atalho))
-const cambio = ref('')
+// Sobe quando as configurações são salvas, para o menu reler a liga.
+const revisaoConfiguracoes = ref(0)
+let proximoNumero = 1
 
-const historico = ref<EntradaHistorico[]>([])
-let entradaAtual: EntradaHistorico | null = null
-let proximoId = 1
+// Sem item copiado ainda, o app mostra o PoE 1, que é o jogo testado primeiro.
+const jogoAtual = computed<Jogo>(() => atual.value?.payload.jogo ?? 'poe1')
 
-// Sem item copiado ainda, a cotação mostrada é a do PoE 1, que é o jogo testado primeiro.
-const jogoAtual = computed<Jogo>(() => copiado.value?.jogo ?? 'poe1')
-
-window.overlay.aoCopiarItem((payload) => {
-    const entrada: EntradaHistorico = { id: proximoId++, payload, copiadoEm: Date.now(), preco: null }
-    historico.value = [entrada, ...historico.value].slice(0, LIMITE_HISTORICO)
-    abrirEntrada(historico.value[0])
+const dica = computed(() => {
+    if (pagina.value !== 'consulta' && pagina.value !== 'bulk') return undefined
+    const liga = atual.value?.preparada?.liga
+    return liga ? `${NOME_JOGO[jogoAtual.value]} · ${liga}` : NOME_JOGO[jogoAtual.value]
 })
+
+// Cada Ctrl+D troca o item na hora, com a janela aberta ou não. Não precisa fechar antes.
+window.overlay.aoCopiarItem((payload) => abrirItem(payload))
 
 window.overlay.aoFalharItem(({ motivo }) => {
-    copiado.value = null
     falha.value = motivo
-    aba.value = 'item'
+    pagina.value = 'consulta'
 })
 
-window.overlay.aoMostrarAba((novaAba) => (aba.value = novaAba))
+window.overlay.aoMostrarPagina((nova) => (pagina.value = nova))
 
-function abrirEntrada(entrada: EntradaHistorico): void {
-    entradaAtual = entrada
-    copiado.value = entrada.payload
+function abrirItem(payload: ItemCopiadoPayload): void {
+    const consulta = reactive<ConsultaAtual>({
+        numero: proximoNumero++,
+        payload,
+        preparando: false,
+        preparada: null,
+        resultado: null,
+        erro: '',
+        copiadoEm: Date.now(),
+        preco: null
+    })
+    historico.value = [consulta, ...historico.value].slice(0, LIMITE_HISTORICO)
+    atual.value = consulta
     falha.value = null
-    numeroCopia.value++
-    aba.value = 'item'
+    pagina.value = 'consulta'
+    preparar(consulta, true)
 }
 
-function registrarPreco(texto: string): void {
-    if (entradaAtual) entradaAtual.preco = texto
+// Prepara filtros, liga e preço do poe.ninja. Item com preço por nome (moeda, fragmento, carta) abre no bulk.
+async function preparar(consulta: ConsultaAtual, escolherPagina: boolean): Promise<void> {
+    const item = consulta.payload.item
+    if (!item) return
+    consulta.preparando = true
+    consulta.erro = ''
+
+    const resposta = await window.overlay.prepararConsulta(consulta.payload.jogo, paraIpc(item))
+    consulta.preparando = false
+    if (!resposta.sucesso) {
+        consulta.erro = resposta.mensagem
+        return
+    }
+
+    consulta.preparada = resposta.valor
+    consulta.resultado = null
+    const cotacao = resposta.valor.cotacao
+    if (!cotacao) return
+    consulta.preco = formatarValor(escolherExibicao(cotacao, cotacao.valor)[0])
+    // Outro item pode ter chegado enquanto este preparava, e aí a página já é dele.
+    if (escolherPagina && atual.value === consulta) pagina.value = 'bulk'
 }
 
-watch(jogoAtual, carregarCambio, { immediate: true })
-
-async function carregarCambio(jogo: Jogo): Promise<void> {
-    const resposta = await window.overlay.obterMercado(jogo)
-    if (!resposta.sucesso || jogo !== jogoAtual.value) return
-    const { de, para, quantia } = resposta.valor.cambio
-    cambio.value = `1 ${siglaMoeda(de)} = ${formatarQuantia(quantia)} ${siglaMoeda(para)}`
+function abrirDoHistorico(consulta: ConsultaAtual): void {
+    atual.value = consulta
+    falha.value = null
+    pagina.value = consulta.preparada?.cotacao ? 'bulk' : 'consulta'
 }
 
-function alternarFixado(): void {
-    fixado.value = !fixado.value
-    window.overlay.fixar(fixado.value)
+async function aoAlterarLiga(): Promise<void> {
+    revisaoConfiguracoes.value++
+    await carregarMercado(jogoAtual.value)
+    // Os anúncios eram da liga antiga, então o item aberto prepara de novo e a busca recomeça do zero.
+    if (atual.value) preparar(atual.value, false)
 }
 
-function abrirConfiguracoes(): void {
-    window.overlay.abrirConfiguracoes()
+// Salvar nas configurações pode ter mudado atalho ou liga. Só a liga do item aberto pede um preparo novo.
+async function aoSalvarConfiguracoes(): Promise<void> {
+    const configuracoes = await window.overlay.obterConfiguracoes()
+    atalho.value = descreverAtalho(configuracoes.atalho)
+    const ligaEscolhida = configuracoes.ligas[jogoAtual.value]
+    const ligaAberta = atual.value?.preparada?.liga
+    if (ligaAberta && ligaEscolhida && ligaEscolhida !== ligaAberta) await aoAlterarLiga()
+    else revisaoConfiguracoes.value++
 }
 
-function fechar(): void {
-    window.overlay.ocultar()
-}
+watch(jogoAtual, (jogo) => carregarMercado(jogo), { immediate: true })
 
 function fecharComEsc(evento: KeyboardEvent): void {
-    if (evento.key === 'Escape') fechar()
+    // A página de configurações usa o Esc para cancelar a gravação do atalho e marca o evento.
+    if (evento.key === 'Escape' && !evento.defaultPrevented) window.overlay.ocultar()
 }
+
+let pararLimite: (() => void) | undefined
 
 onMounted(async () => {
     window.addEventListener('keydown', fecharComEsc)
+    pararLimite = acompanharLimite()
     atalho.value = descreverAtalho((await window.overlay.obterConfiguracoes()).atalho)
 })
-onBeforeUnmount(() => window.removeEventListener('keydown', fecharComEsc))
+
+onBeforeUnmount(() => {
+    window.removeEventListener('keydown', fecharComEsc)
+    pararLimite?.()
+})
 </script>
 
 <template>
-    <main class="janela">
-        <header class="janela-topo">
-            <span class="marca">poe price<span class="marca-ponto">.</span></span>
-            <span class="selo selo-destaque">{{ NOME_JOGO[jogoAtual] }}</span>
-            <div class="acoes-topo">
-                <button
-                    type="button"
-                    class="botao-icone"
-                    :aria-pressed="fixado"
-                    :title="fixado ? 'Soltar a janela' : 'Fixar a janela na tela'"
-                    @click="alternarFixado"
-                >
-                    <Icone nome="fixar" />
-                </button>
-                <button type="button" class="botao-icone" title="Configurações" @click="abrirConfiguracoes">
-                    <Icone nome="configuracoes" />
-                </button>
-                <button type="button" class="botao-icone" title="Fechar (Esc)" @click="fechar">
-                    <Icone nome="fechar" />
-                </button>
-            </div>
-        </header>
+    <div class="app">
+        <MenuLateral
+            :pagina="pagina"
+            :jogo="jogoAtual"
+            :quantidade-historico="historico.length"
+            :revisao="revisaoConfiguracoes"
+            @navegar="pagina = $event"
+            @liga-alterada="aoAlterarLiga"
+        />
 
-        <nav class="abas abas-principais">
-            <button v-for="opcao in ABAS" :key="opcao.valor" type="button" class="aba" :aria-pressed="aba === opcao.valor" @click="aba = opcao.valor">
-                {{ opcao.rotulo }}
-            </button>
-        </nav>
+        <main class="principal">
+            <BarraTitulo :titulo="TITULOS[pagina]" :dica="dica" />
 
-        <section class="janela-corpo">
-            <template v-if="aba === 'item'">
-                <p v-if="falha" class="mensagem mensagem-erro">{{ falha }}</p>
-
-                <template v-else-if="copiado">
-                    <AbaItem v-if="copiado.item" :key="numeroCopia" :jogo="copiado.jogo" :item="copiado.item" @preco="registrarPreco" />
-
-                    <template v-else>
-                        <p class="mensagem mensagem-erro">{{ copiado.erroLeitura }}</p>
-                        <!-- Com o texto bruto à mão, dá para mandar o item que falhou e ele virar teste. -->
-                        <details class="texto-bruto" open>
-                            <summary>texto copiado</summary>
-                            <pre class="texto-bruto-conteudo">{{ copiado.texto }}</pre>
-                        </details>
-                    </template>
-                </template>
-
-                <p v-else class="vazio">
-                    Passe o mouse sobre um item no jogo e aperte <span class="tecla">{{ atalho }}</span>
-                </p>
+            <!-- A consulta fica viva escondida, assim uma busca em andamento não se perde ao trocar de página. -->
+            <template v-if="pagina === 'consulta'">
+                <div v-if="falha" class="pagina">
+                    <p class="mensagem mensagem-erro">{{ falha }}</p>
+                </div>
+                <div v-else-if="!atual" class="pagina inicio">
+                    <Logo :tamanho="72" />
+                    <h2 class="inicio-titulo">Nenhum item consultado ainda</h2>
+                    <p class="inicio-texto">
+                        Passe o mouse sobre um item no jogo e aperte <span class="tecla">{{ atalho }}</span>. O app abre do lado
+                        esquerdo e troca de item a cada nova consulta, sem precisar fechar.
+                    </p>
+                </div>
             </template>
+            <PaginaConsulta
+                v-if="atual"
+                v-show="pagina === 'consulta' && !falha"
+                :key="atual.numero"
+                :consulta="atual"
+                @abrir-bulk="pagina = 'bulk'"
+            />
 
-            <AbaMoedas v-else-if="aba === 'moedas'" :jogo-inicial="jogoAtual" />
-            <AbaHistorico v-else :entradas="historico" @abrir="abrirEntrada" />
-        </section>
-
-        <footer class="rodape">
-            <span v-if="cambio" class="selo selo-ok selo-ponto" title="Câmbio do dia no poe.ninja">{{ cambio }}</span>
-            <Creditos class="rodape-creditos" />
-        </footer>
-    </main>
+            <PaginaBulk v-if="pagina === 'bulk'" :jogo="jogoAtual" :consulta="atual" @ver-anuncios="pagina = 'consulta'" />
+            <PaginaMoedas v-else-if="pagina === 'moedas'" :jogo-inicial="jogoAtual" />
+            <PaginaHistorico v-else-if="pagina === 'historico'" :entradas="historico" @abrir="abrirDoHistorico" />
+            <PaginaConfiguracoes v-else-if="pagina === 'configuracoes'" @salvo="aoSalvarConfiguracoes" />
+        </main>
+    </div>
 </template>
 
 <style scoped>
-.abas-principais {
-    margin: 12px 14px 0;
-}
-
-.rodape {
+.inicio {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
-    border-top: 1px solid var(--borda);
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
 }
 
-.rodape-creditos {
-    margin-left: auto;
+.inicio-titulo {
+    margin: 6px 0 0;
+    font-family: var(--fonte-titulo);
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
 }
 
-.texto-bruto summary {
-    font-size: 0.75rem;
+.inicio-texto {
+    max-width: 420px;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
     color: var(--texto-suave);
-    cursor: pointer;
-}
-
-.texto-bruto-conteudo {
-    margin: 8px 0 0;
-    padding: 12px;
-    border-radius: var(--raio-pequeno);
-    background: var(--superficie);
-    font-family: var(--fonte-codigo);
-    font-size: 0.75rem;
-    white-space: pre-wrap;
-    user-select: text;
 }
 </style>

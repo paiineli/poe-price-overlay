@@ -8,7 +8,7 @@ export interface ConsultaTrade {
         status: { option: 'online' }
         name?: string
         type?: string
-        stats: { type: 'and'; filters: { id: string; value: { min?: number }; disabled: boolean }[] }[]
+        stats: { type: 'and'; filters: { id: string; value: { min?: number; max?: number }; disabled: boolean }[] }[]
         filters: Record<string, { filters: Record<string, unknown> }>
     }
     sort: { price: 'asc' }
@@ -78,7 +78,10 @@ export function montarConsulta(jogo: Jogo, item: Item, base: string, filtros: Fi
 }
 
 function filtroStat(filtro: FiltroModificador): ConsultaTrade['query']['stats'][number]['filters'][number] {
-    return { id: filtro.statId, value: filtro.minimo === null ? {} : { min: filtro.minimo }, disabled: !filtro.ativo }
+    const value: { min?: number; max?: number } = {}
+    if (filtro.minimo !== null) value.min = filtro.minimo
+    if (filtro.maximo !== null) value.max = filtro.maximo
+    return { id: filtro.statId, value, disabled: !filtro.ativo }
 }
 
 function adicionarFiltro(consulta: ConsultaTrade, grupo: string, nome: string, valor: unknown): void {

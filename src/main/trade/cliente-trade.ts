@@ -1,6 +1,6 @@
 import { app } from 'electron'
 import type { Jogo } from '@compartilhado/jogo'
-import type { ConsultaTrade } from '@compartilhado/trade'
+import type { ConsultaTrade, SituacaoLimite } from '@compartilhado/trade'
 import { LimiteRequisicoes } from './limite-requisicoes'
 
 const ENDERECO_API: Record<Jogo, string> = {
@@ -23,6 +23,11 @@ const limiteDados = new LimiteRequisicoes([{ maximo: 5, periodoMs: 10_000 }])
 
 export class ErroTrade extends Error {}
 
+// A busca é a política que estoura primeiro, e é a que a tela mostra ao lado do botão.
+export function situacaoLimiteBusca(): SituacaoLimite {
+    return limiteBusca.situacao()
+}
+
 export interface RespostaBusca {
     id: string
     total: number
@@ -38,6 +43,7 @@ export interface RespostaFetch {
             account: { name: string; online: unknown }
             whisper?: string
         }
+        item?: { ilvl?: number }
     } | null)[]
 }
 

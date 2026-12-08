@@ -19,89 +19,83 @@ function copiarWhisper(anuncio: Anuncio): void {
 </script>
 
 <template>
-    <ul class="anuncios cartao">
-        <li v-for="anuncio in anuncios" :key="anuncio.id" class="anuncio">
-            <span class="anuncio-preco">{{ formatarPreco(anuncio.valor, anuncio.moeda) }}</span>
-            <span class="anuncio-vendedor" :class="{ 'anuncio-online': anuncio.online }">{{ anuncio.vendedor }}</span>
-            <span class="anuncio-tempo">{{ tempoDesde(anuncio.indexadoEm) }}</span>
-            <button
-                v-if="anuncio.whisper"
-                type="button"
-                class="anuncio-copiar"
-                :class="{ 'anuncio-copiado': copiado === anuncio.id }"
-                :title="copiado === anuncio.id ? 'Copiado, cole no chat do jogo' : 'Copiar mensagem para o vendedor'"
-                @click="copiarWhisper(anuncio)"
-            >
-                <Icone :nome="copiado === anuncio.id ? 'confirmar' : 'copiar'" :tamanho="13" />
-            </button>
-        </li>
-    </ul>
+    <table class="tabela">
+        <thead>
+            <tr>
+                <th>preço</th>
+                <th>vendedor</th>
+                <th>ilvl</th>
+                <th>listado</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr v-for="anuncio in anuncios" :key="anuncio.id">
+                <td class="preco">{{ formatarPreco(anuncio.valor, anuncio.moeda) }}</td>
+                <td class="vendedor" :class="{ 'vendedor-online': anuncio.online }">{{ anuncio.vendedor }}</td>
+                <td class="suave">{{ anuncio.nivelItem ?? '' }}</td>
+                <td class="suave">{{ tempoDesde(anuncio.indexadoEm) }}</td>
+                <td class="acao">
+                    <button
+                        v-if="anuncio.whisper"
+                        type="button"
+                        class="copiar"
+                        :class="{ 'copiar-feito': copiado === anuncio.id }"
+                        :title="copiado === anuncio.id ? 'Copiado, cole no chat do jogo' : 'Copiar mensagem para o vendedor'"
+                        @click="copiarWhisper(anuncio)"
+                    >
+                        <Icone :nome="copiado === anuncio.id ? 'confirmar' : 'copiar'" :tamanho="14" />
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
 </template>
 
 <style scoped>
-.anuncios {
-    margin: 0;
-    padding: 2px 14px;
-    list-style: none;
-}
-
-.anuncio {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 0;
-    border-top: 1px solid var(--borda);
-    font-size: 0.8125rem;
-}
-
-.anuncio:first-child {
-    border-top: 0;
-}
-
-.anuncio-preco {
-    flex: none;
-    width: 64px;
+.preco {
     font-weight: 700;
     color: var(--destaque-texto);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
-.anuncio-vendedor {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
+.vendedor {
+    max-width: 180px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.anuncio-vendedor::before {
+.vendedor::before {
     content: "";
-    flex: none;
+    display: inline-block;
     width: 6px;
     height: 6px;
+    margin-right: 7px;
     border-radius: 50%;
     background: var(--texto-suave);
+    vertical-align: middle;
 }
 
-.anuncio-online::before {
+.vendedor-online::before {
     background: var(--ok);
 }
 
-.anuncio-tempo {
-    flex: none;
-    font-size: 0.6875rem;
+.suave {
+    font-size: 0.75rem;
     color: var(--texto-suave);
 }
 
-.anuncio-copiar {
-    flex: none;
+.acao {
+    width: 34px;
+}
+
+.copiar {
     display: grid;
     place-items: center;
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     padding: 0;
     border: 0;
     border-radius: 8px;
@@ -110,11 +104,11 @@ function copiarWhisper(anuncio: Anuncio): void {
     transition: color var(--transicao);
 }
 
-.anuncio-copiar:hover {
+.copiar:hover {
     color: var(--texto);
 }
 
-.anuncio-copiado {
+.copiar-feito {
     background: var(--ok-suave);
     color: var(--ok);
 }

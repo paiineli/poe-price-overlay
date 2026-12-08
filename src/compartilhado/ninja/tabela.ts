@@ -1,5 +1,5 @@
 import type { Item } from '../item'
-import type { Cambio, CotacaoNinja, RespostaNinja, TabelaNinja, Valor } from './tipos'
+import type { Cambio, CotacaoNinja, Proporcao, RespostaNinja, TabelaNinja, Valor } from './tipos'
 
 // Raridade que tem preço por nome. Mágico, raro e único dependem dos mods e vão sempre para o trade.
 const RARIDADES_SEM_COTACAO = ['Magic', 'Rare', 'Unique']
@@ -57,6 +57,16 @@ export function cambioDoDia(tabela: TabelaNinja): Cambio {
     return taxaSecundaria < 1
         ? { de: moedaSecundaria, para: moedaPrincipal, quantia: taxaSecundaria > 0 ? 1 / taxaSecundaria : 0 }
         : { de: moedaPrincipal, para: moedaSecundaria, quantia: taxaSecundaria }
+}
+
+// A troca em pilha é contada na moeda pequena do jogo, chaos no PoE 1 e exalted no PoE 2.
+// Item barato vira "17,6 : 1" (quanto vem por uma moeda), item caro vira "1 : 211".
+export function proporcao(cotacao: Pick<CotacaoNinja, 'valor' | 'moedaPrincipal' | 'moedaSecundaria' | 'taxaSecundaria'>): Proporcao {
+    const principalEhPequena = cotacao.taxaSecundaria < 1
+    const valor = principalEhPequena ? cotacao.valor : cotacao.valor * cotacao.taxaSecundaria
+    const moeda = principalEhPequena ? cotacao.moedaPrincipal : cotacao.moedaSecundaria
+    if (valor <= 0) return { quero: 0, pago: 0, moeda }
+    return valor < 1 ? { quero: 1 / valor, pago: 1, moeda } : { quero: 1, pago: valor, moeda }
 }
 
 // O preço do item e a taxa do dia vêm de cálculos diferentes, e o próprio Divine Orb dá 0,9999 div.

@@ -18,6 +18,17 @@ export function siglaMoeda(moeda: string): string {
     return SIGLA_MOEDA[moeda] ?? moeda
 }
 
+// Nome por extenso para os lados da troca, onde a sigla sozinha fica seca.
+const NOME_MOEDA: Record<string, string> = {
+    chaos: 'Chaos Orb',
+    divine: 'Divine Orb',
+    exalted: 'Exalted Orb'
+}
+
+export function nomeMoeda(moeda: string): string {
+    return NOME_MOEDA[moeda] ?? moeda
+}
+
 export function formatarValor(valor: Valor): string {
     return formatarPreco(valor.quantia, valor.moeda)
 }

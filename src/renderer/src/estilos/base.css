@@ -4,12 +4,12 @@
     box-sizing: border-box;
 }
 
-/* A janela é transparente e quem desenha a caixa é o .painel, assim os cantos ficam arredondados. */
+/* A janela é opaca e do tamanho da tela do app, o fundo vem direto do html. */
 html,
 body {
     margin: 0;
     height: 100%;
-    background: transparent;
+    background: var(--fundo);
     overflow: hidden;
 }
 

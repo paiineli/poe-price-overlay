@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { lerItem } from '../src/compartilhado/item'
-import { cotar, escolherExibicao, montarTabela, type RespostaNinja } from '../src/compartilhado/ninja'
+import { cotar, cotarPorNome, escolherExibicao, montarTabela, proporcao, type RespostaNinja } from '../src/compartilhado/ninja'
 
 function itemCopiado(caminho: string) {
     return lerItem(readFileSync(join(__dirname, 'itens', caminho), 'utf8'))
@@ -66,5 +66,27 @@ describe('unidade de exibição', () => {
     it('PoE 2 mostra exalted quando não chega a 1 div', () => {
         expect(escolherExibicao(tabelaPoe2, 0.05)[0]).toEqual({ quantia: 0.05 * 358.6, moeda: 'exalted' })
         expect(escolherExibicao(tabelaPoe2, 3)[0]).toEqual({ quantia: 3, moeda: 'divine' })
+    })
+})
+
+describe('proporção do bulk', () => {
+    it('item barato do PoE 1 vira quantos por 1 chaos', () => {
+        const tabela = montarTabela([resposta('chaos', { divine: 0.004796 }, { 'Vivid Crystallised Lifeforce': 0.0568 })], 'divine')
+        const razao = proporcao(cotarPorNome(tabela, 'Vivid Crystallised Lifeforce')!)
+
+        expect(razao.moeda).toBe('chaos')
+        expect(razao.pago).toBe(1)
+        expect(razao.quero).toBeCloseTo(17.6, 1)
+    })
+
+    it('item caro do PoE 1 vira 1 por quantos chaos', () => {
+        expect(proporcao(cotarPorNome(tabelaPoe1, 'The Doctor')!)).toEqual({ quero: 1, pago: 1250, moeda: 'chaos' })
+    })
+
+    it('no PoE 2 a conta sai em exalted, a moeda pequena', () => {
+        const razao = proporcao(cotarPorNome(tabelaPoe2, 'Greater Iron Rune')!)
+
+        expect(razao).toMatchObject({ quero: 1, moeda: 'exalted' })
+        expect(razao.pago).toBeCloseTo(3.586, 3)
     })
 })

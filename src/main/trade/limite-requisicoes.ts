@@ -1,3 +1,5 @@
+import type { SituacaoLimite } from '@compartilhado/trade'
+
 interface Regra {
     maximo: number
     periodoMs: number
@@ -46,6 +48,20 @@ export class LimiteRequisicoes {
 
         const periodoMaisLongo = Math.max(...this.regras.map((regra) => regra.periodoMs))
         this.historico = this.historico.filter((momento) => Date.now() - momento < periodoMaisLongo)
+    }
+
+    // A regra mais perto de estourar é a que a tela mostra. Bloqueio por 429 ganha de tudo.
+    situacao(): SituacaoLimite {
+        const agora = Date.now()
+        let maisCheia = { usadas: 0, maximo: this.regras[0]?.maximo ?? 1, periodoS: Math.round((this.regras[0]?.periodoMs ?? 0) / 1000) }
+        for (const regra of this.regras) {
+            const usadas = this.historico.filter((momento) => agora - momento < regra.periodoMs).length
+            if (usadas / regra.maximo > maisCheia.usadas / maisCheia.maximo) {
+                maisCheia = { usadas, maximo: regra.maximo, periodoS: Math.round(regra.periodoMs / 1000) }
+            }
+        }
+        const espera = Math.max(this.bloqueadoAte - agora, this.calcularEspera(agora))
+        return { ...maisCheia, liberaEm: espera > 0 ? agora + espera : null }
     }
 
     private calcularEspera(agora: number): number {

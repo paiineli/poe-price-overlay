@@ -11,11 +11,13 @@
 
 **// how it works**
 
-with the game focused, `ctrl+d` (or the hotkey picked in the settings) sends a single `ctrl+alt+c` to the client, reads the item text the game puts in the clipboard, and opens a small window next to the cursor. the clipboard goes back to whatever was there before.
+with the game focused, `ctrl+d` (or the hotkey picked in the settings) sends a single `ctrl+alt+c` to the client, reads the item text the game puts in the clipboard, and opens the app on the left half of the screen, away from the inventory. the clipboard goes back to whatever was there before.
 
 ```
-ctrl+d → focused window check → ctrl+alt+c → clipboard → item reader → overlay
+ctrl+d → focused window check → ctrl+alt+c → clipboard → item reader → app window
 ```
+
+the window opens without taking focus, so the game keeps the keyboard and mouse. the next `ctrl+d` swaps the item in place, no need to close anything first. pressed while the app itself is focused, the hotkey hands focus back to the game and checks the item under the cursor there.
 
 the game is detected by the window title, so the same hotkey works in `Path of Exile` and `Path of Exile 2` with nothing to configure.
 
@@ -38,11 +40,12 @@ the copied text is split into blocks by the game's `--------` lines and read int
 
 **// the price check**
 
-the reader's output becomes a query for the official trade api, `/api/trade` for poe 1 and `/api/trade2` for poe 2. one search and one fetch per check, the ten cheapest online listings shown in the overlay.
+the reader's output becomes a query for the official trade api, `/api/trade` for poe 1 and `/api/trade2` for poe 2. one search and two fetches per check, the twenty cheapest online listings shown in a table with price, seller, item level and age.
 
 - **uniques are searched by name**, plus corruption, links and map tier where they apply. their numbers rarely move the price
 - **rares and magic items are searched by base and modifiers.** each modifier becomes a filter at 90% of its value, so one point of difference does not empty the search. small values keep their own number, a `+1 to level of socketed gems` stays at 1
-- **the search runs on its own.** it starts when the overlay opens, and toggling a filter or changing a minimum runs it again after a short pause. no button
+- **the search waits for the button.** filters, minimums and maximums can be changed freely and nothing reaches the trade until `search` is clicked. changed filters dim the old result and ask for a new search, so the rate limit is spent only on purpose
+- **the rate limit is always on screen.** a bar under the button shows how much of the strictest rule is used, and while the trade is locked the button counts down the seconds
 - **item properties are filters too.** links, influences, corruption, quality and item level show up as chips on the item, on or off depending on what moves the price of that kind of item
 - **two line mods are one filter.** "grants immunity to bleeding..." and "...corrupted blood" are a single stat on the trade, and the pair is matched before each line alone
 - **each listing copies its whisper.** the message for the seller goes to the clipboard, ready to paste in the game chat. the app never types in the game
@@ -61,21 +64,23 @@ anything priced by name skips the trade search: currency, fragments, divination 
 - **the trade stays one click away.** the ninja price is an average, so the listings can still be checked before buying or selling
 - **a miss falls back to the trade**, a white base or a poe 1 gem just runs the normal search
 
-**// the overlay**
+**// the app**
 
-three tabs, a header and a footer, in a black and gold palette that sits well over the game.
+a full window with a sidebar, sized next to the inventory instead of a small popup, in a black and gold palette that sits well over the game. the sidebar keeps the pages, the league and the day's exchange rate in sight.
 
-- **item**, the price check above
-- **currency**, the day's exchange (`1 div = 210 c`) and the usual trade currencies, from poe.ninja, for either game
-- **history**, the last twenty checks with the price found. a click opens the item again without copying it
-- **pin** keeps the window on screen while clicking back in the game, and stops it from jumping to the cursor on every item
-- the footer keeps the exchange rate and the credits in sight
+- **price check**, the item and its filters on the left, the search, the summary and the listings on the right
+- **bulk**, the ratio of the in game currency exchange (`17.6 : 1 c` for a vivid lifeforce, `1 : 211 c` for a divine) for the item just copied, the whole stack's worth, and a table of the usual bulk items of the day
+- **currency**, the day's exchange (`1 div = 211 c`) and the expensive currencies, from poe.ninja, for either game
+- **history**, the last thirty checks with the price found. a click opens the item again with its filters and listings, without searching again
+- **settings**, the same window, no separate popup
+
+closing the window hides it to the tray, `esc` does the same. a second launch of the exe brings it back.
 
 **// settings**
 
-a click on the tray icon or the gear in the overlay opens them. everything is saved to `configuracoes.json` in the app data folder and applies on the next check, no restart.
+the settings page in the sidebar, or the tray menu, opens them. everything is saved to `configuracoes.json` in the app data folder and applies on the next check, no restart.
 
-- **league per game.** "automatic" follows the current challenge league, so a new league needs no change. a pinned league that ends falls back to automatic
+- **league per game.** "automatic" follows the current challenge league, so a new league needs no change. a chosen league that ends falls back to automatic. the sidebar switches the league of the current game too
 - **hotkey.** a letter or number needs `ctrl` or `alt` with it, otherwise typing in the chat would trigger checks. `ctrl+c` is refused, it is close to the key the app sends
 - **modifier minimum.** the percentage of each value used as the trade filter, 50 to 100
 - **start with windows**, installed version only
@@ -96,6 +101,7 @@ windows smartscreen may warn on the first run, the builds are not code signed.
 - [x] trade search and price list
 - [x] currency, rune and card prices from poe.ninja
 - [x] settings, installer and auto update
+- [x] full app window, manual search and bulk ratios
 
 **// running it**
 
@@ -112,7 +118,7 @@ npm run dist       # installer and portable exe in release/
 
 a `v*` tag pushed to github builds both on actions and attaches them to a draft release.
 
-without the game open, the tray icon menu has a sample item for each game. `EXEMPLO_AO_ABRIR=poe1-moeda npm run dev` opens one on start (`poe1-raro`, `poe1-avancado`, `poe1-moeda`, `poe2-raro`, `poe2-moeda`). `moedas`, `historico` and `configuracoes` open that screen instead.
+without the game open, the tray icon menu has a sample item for each game. `EXEMPLO_AO_ABRIR=poe1-moeda npm run dev` opens one on start (`poe1-raro`, `poe1-avancado`, `poe1-moeda`, `poe2-raro`, `poe2-moeda`). `bulk`, `moedas`, `historico` and `configuracoes` open that page instead.
 
 **// stack**
 

@@ -1,7 +1,7 @@
 {
   "name": "poe-price-overlay",
   "productName": "PoE Price Overlay",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "price check overlay for path of exile 1 and 2.",
   "private": true,
   "author": "paiineli",
@@ -55,6 +55,14 @@
       {
         "from": "resources/tray.png",
         "to": "tray.png"
+      },
+      {
+        "from": "resources/tray@2x.png",
+        "to": "tray@2x.png"
+      },
+      {
+        "from": "resources/icon.png",
+        "to": "icon.png"
       }
     ],
     "asarUnpack": [

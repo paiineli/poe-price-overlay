@@ -1,42 +1,45 @@
 /* Componentes usados em mais de uma tela. Estilo de uma tela só fica no <style scoped> dela. */
 
-.janela {
+.app {
+    display: grid;
+    grid-template-columns: 232px 1fr;
+    height: 100%;
+    background: var(--fundo);
+}
+
+.principal {
     display: flex;
     flex-direction: column;
-    height: 100%;
-    border: 1px solid var(--borda-forte);
-    border-radius: var(--raio);
-    background: var(--fundo);
+    min-width: 0;
+    min-height: 0;
+}
+
+.pagina {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px 22px;
+}
+
+/* Página com duas colunas que rolam cada uma por conta própria. */
+.pagina-colunas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
     overflow: hidden;
 }
 
-.janela-topo {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--borda);
-    /* O topo arrasta a janela, e os botões dentro dele saem dessa regra. */
-    -webkit-app-region: drag;
-}
-
-.janela-topo button,
-.janela-topo select {
-    -webkit-app-region: no-drag;
-}
-
-.janela-corpo {
-    flex: 1;
+.coluna {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 14px;
+    gap: 14px;
+    min-height: 0;
     overflow-y: auto;
 }
 
 .marca {
     font-family: var(--fonte-titulo);
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
     font-weight: 800;
     letter-spacing: -0.04em;
 }
@@ -45,17 +48,11 @@
     color: var(--destaque);
 }
 
-.acoes-topo {
-    display: flex;
-    gap: 6px;
-    margin-left: auto;
-}
-
 .botao-icone {
     display: grid;
     place-items: center;
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     padding: 0;
     border: 1px solid var(--borda);
     border-radius: var(--raio-pequeno);
@@ -67,11 +64,6 @@
 .botao-icone:hover {
     color: var(--texto);
     border-color: var(--borda-forte);
-}
-
-.botao-icone[aria-pressed="true"] {
-    color: var(--destaque-texto);
-    border-color: var(--destaque);
 }
 
 .selo {
@@ -306,6 +298,41 @@ button.chip:hover {
     text-align: center;
 }
 
+.tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+}
+
+.tabela th {
+    padding: 8px 6px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--texto-suave);
+    text-align: left;
+}
+
+.tabela td {
+    padding: 10px 6px;
+    border-top: 1px solid var(--borda);
+}
+
+.cabecalho-cartao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.cabecalho-cartao h2 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 0.9375rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
 /* Barra que corre enquanto a busca está no ar, sem esconder o resultado anterior. */
 .carregando {
     height: 3px;
@@ -343,4 +370,24 @@ button.chip:hover {
     .surgir {
         animation: none;
     }
+}
+
+.botao-pequeno {
+    min-height: 30px;
+    padding: 0 11px;
+    font-size: 0.75rem;
+}
+
+/* Linha de tabela que abre alguma coisa no clique. */
+.tabela-clicavel tbody tr {
+    cursor: pointer;
+    transition: background var(--transicao);
+}
+
+.tabela-clicavel tbody tr:hover {
+    background: var(--superficie-2);
+}
+
+.tabela .direita {
+    text-align: right;
 }

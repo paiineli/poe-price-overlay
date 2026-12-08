@@ -15,6 +15,7 @@ export interface FiltroModificador {
     texto: string
     valor: number
     minimo: number | null
+    maximo: number | null
     ativo: boolean
     origem: OrigemModificador
     afixo?: Afixo
@@ -55,6 +56,16 @@ export interface Anuncio {
     indexadoEm: string
     // Mensagem pronta que o trade monta para colar no chat do jogo.
     whisper: string | null
+    nivelItem: number | null
+}
+
+// Quanto da regra mais apertada do trade já foi usado. A tela mostra ao lado do botão de buscar.
+export interface SituacaoLimite {
+    usadas: number
+    maximo: number
+    periodoS: number
+    // Momento (Date.now) em que a próxima busca passa. Nulo quando já dá para buscar.
+    liberaEm: number | null
 }
 
 export interface ResultadoBusca {

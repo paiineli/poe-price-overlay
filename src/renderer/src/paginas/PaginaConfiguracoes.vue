@@ -4,7 +4,10 @@ import { CONFIGURACOES_PADRAO, type Atalho, type Configuracoes, type LigasDoJogo
 import type { EstadoAtualizacao, Sobre } from '@compartilhado/ipc'
 import { NOME_JOGO, type Jogo } from '@compartilhado/jogo'
 import { paraIpc } from '../formatacao'
-import Icone from './Icone.vue'
+import Icone from '../componentes/Icone.vue'
+
+// Avisa o App para recarregar liga e câmbio depois de salvar.
+const emit = defineEmits<{ salvo: [] }>()
 
 const JOGOS: Jogo[] = ['poe1', 'poe2']
 const REPOSITORIO = 'https://github.com/paiineli/poe-price-overlay'
@@ -95,6 +98,7 @@ async function salvar(): Promise<void> {
     await window.overlay.salvarConfiguracoes(paraIpc(configuracoes))
     salvando.value = false
     salvo.value = true
+    emit('salvo')
     setTimeout(() => (salvo.value = false), 2000)
 }
 
@@ -106,24 +110,11 @@ function instalarAtualizacao(): void {
     window.overlay.instalarAtualizacao()
 }
 
-function fechar(): void {
-    window.overlay.fecharConfiguracoes()
-}
 </script>
 
 <template>
-    <main class="janela" @keydown="gravarAtalho">
-        <header class="janela-topo">
-            <span class="marca">poe price<span class="marca-ponto">.</span></span>
-            <span class="selo">configurações</span>
-            <div class="acoes-topo">
-                <button type="button" class="botao-icone" title="Fechar" @click="fechar">
-                    <Icone nome="fechar" />
-                </button>
-            </div>
-        </header>
-
-        <section v-if="!carregando" class="janela-corpo">
+    <div class="pagina" @keydown="gravarAtalho">
+        <section v-if="!carregando" class="grade">
             <fieldset class="cartao secao">
                 <legend class="titulo-cartao">
                     <span class="icone-quadro"><Icone nome="liga" /></span>
@@ -209,12 +200,19 @@ function fechar(): void {
 
         <footer class="rodape">
             <span v-if="salvo" class="rodape-salvo">salvo</span>
-            <button type="button" class="botao botao-primario" :disabled="carregando || salvando" @click="salvar">salvar</button>
+            <button type="button" class="botao botao-primario" :disabled="carregando || salvando" @click="salvar">salvar alterações</button>
         </footer>
-    </main>
+    </div>
 </template>
 
 <style scoped>
+.grade {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
 .secao {
     display: flex;
     flex-direction: column;
@@ -354,13 +352,13 @@ function fechar(): void {
 .rodape {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 12px;
-    padding: 12px 14px;
-    border-top: 1px solid var(--borda);
+    margin-top: 16px;
 }
 
 .rodape .botao {
-    flex: 1;
+    min-width: 180px;
 }
 
 .rodape-salvo {

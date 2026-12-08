@@ -10,8 +10,8 @@
 ## O que é
 
 Overlay de consulta de preço para Path of Exile 1 e 2. Com o jogo em foco, o atalho (padrão `Ctrl+D`) manda
-um `Ctrl+Alt+C` ao jogo, lê o texto do item na área de transferência e abre uma janela ao lado
-do cursor. O jogo é detectado pelo título da janela (`Path of Exile` ou `Path of Exile 2`).
+um `Ctrl+Alt+C` ao jogo, lê o texto do item na área de transferência e abre o app na metade esquerda
+da tela, longe do inventário. O jogo é detectado pelo título da janela (`Path of Exile` ou `Path of Exile 2`).
 
 O PoE 1 é testado primeiro porque o PoE 2 só fica gratuito em 11/12/2026. Tudo que muda
 entre os dois jogos recebe o `Jogo` como parâmetro.
@@ -19,7 +19,7 @@ entre os dois jogos recebe o `Jogo` como parâmetro.
 ## Estrutura
 
 ```
-src/main/            processo principal: atalhos, cópia do item, janela do jogo, overlay, bandeja
+src/main/            processo principal: atalhos, cópia do item, janela do jogo, janela principal, bandeja
 src/preload/         ponte entre main e tela, expõe só window.overlay
 src/renderer/        tela em Vue 3
 src/compartilhado/   o que main e tela usam: jogo, canais de IPC, leitor de item
@@ -29,10 +29,13 @@ resources/           ícones
 
 `main`, `preload` e `renderer` ficam com esse nome porque é a convenção do electron-vite.
 
-Fluxo: `atalho → jogoEmFoco → copiarItemSobCursor → lerItem → enviarParaOverlay → App.vue`.
+Fluxo: `atalho → jogoEmFoco → copiarItemSobCursor → lerItem → enviarParaJanela → App.vue`.
 
-Preço: `AbaItem.vue → prepararConsulta (filtros sugeridos) → buscarPrecos → search + fetch do trade`.
-O overlay tem três abas (`item`, `moedas`, `historico`) em `App.vue`. O histórico vive só na memória da janela.
+Preço: `App.vue → prepararConsulta (filtros sugeridos, cotação do ninja) → PaginaConsulta.vue → botão → buscarPrecos`.
+O app é uma janela com menu lateral (`MenuLateral.vue`) e páginas em `renderer/src/paginas` (`consulta`, `bulk`,
+`moedas`, `historico`, `configuracoes`). Cada item vira uma `ConsultaAtual` reativa (`consulta.ts`) que guarda filtros e
+resultado, então o histórico reabre sem buscar de novo. O histórico vive só na memória da janela. Estado lido por
+mais de uma página (mercado do ninja, limite do trade) fica em `estado.ts`.
 O que monta a busca (`compartilhado/trade`) é puro e testado. O que fala com a rede fica em `main/trade`.
 
 ## Fases
@@ -42,6 +45,7 @@ O que monta a busca (`compartilhado/trade`) é puro e testado. O que fala com a 
 3. Busca no trade (`/api/trade` no PoE 1, `/api/trade2` no PoE 2) e lista de preços. **Feito.**
 4. Preço de moeda, runa e carta pelo poe.ninja. **Feito.**
 5. Configurações, instalador e atualização automática pelo GitHub Releases. **Feito.**
+6. App em janela cheia com menu lateral, busca manual e proporção do bulk (v0.3.0). **Feito.**
 
 ## Regras do jogo que não podem ser quebradas
 
@@ -63,6 +67,8 @@ O que monta a busca (`compartilhado/trade`) é puro e testado. O que fala com a 
   do lawllit nem o Claude Code. O resto do caráter vem do lawllit: pílula, peso 800 com tracking
   negativo, aba ativa invertida, cartão chapado sem brilho. Componentes comuns em `estilos/componentes.css`.
 - Ícones no traço Lucide, desenhados em `componentes/Icone.vue`. Ícone novo entra lá.
+- Logo é o cristal com gráfico (`resources/logo.svg`, `componentes/Logo.vue`). `icon.png`, `tray.png` e `tray@2x.png`
+  saem dele, regerar os três quando o desenho mudar.
 - Tokens CSS com os mesmos nomes do `lawllit.css` (`--fundo`, `--superficie`, `--destaque`,
   `--texto-suave`). Cor nova entra como token, nunca solta no componente.
 - Sem CSS inline e sem framework de CSS. Estilo do componente em `<style scoped>`.
@@ -97,12 +103,15 @@ realmente não cabem. Três nunca.
   Espera curta é absorvida, acima de 10s vira mensagem. Nunca tentar de novo antes do `Retry-After`.
 - **Filtro começa com a porcentagem das configurações** (padrão 90%). Implícito, encantamento e craftado começam desligados.
   Valor em que a margem não chega a um ponto fica com o próprio valor como mínimo.
-- **Mod de duas linhas é um stat só no trade**, com as linhas separadas por `
-`. A dupla é tentada antes da linha sozinha.
+- **Mod de duas linhas é um stat só no trade**, com as linhas separadas por `\n`. A dupla é tentada antes da linha sozinha.
 - **Propriedades do item viram chips** (`sugerirFiltrosItem`): links, influência, corrompido, qualidade, ilvl, nível de gema
   e tier de mapa. Liga o que pesa no preço daquele tipo de item.
-- **A busca é automática.** Sai ao abrir e de novo 700ms depois da última mudança de filtro. Só a busca mais recente
-  mexe na tela.
+- **A busca é manual.** Nada sai para o trade antes do clique em buscar, para poupar o limite. Filtro mexido depois
+  da busca apaga o resultado antigo e pede busca nova. O botão fica travado com contagem enquanto `liberaEm` não passar
+  (`situacaoLimiteBusca` no main, lida de segundo em segundo por `acompanharLimite`).
+- **Janela abre sem foco** (`showInactive`) quando vem do jogo, na metade esquerda e por cima (`screen-saver`). Ctrl+D
+  seguido troca o item na hora. Com o app em foco, o atalho devolve o foco ao último jogo (`focarUltimoJogo`) e
+  consulta lá. Fechar só esconde, sair é pela bandeja.
 - **Whisper vai para a área de transferência** pelo main. O app nunca digita no jogo.
 - **Único busca pelo nome**, sem filtro de mod.
 - **Cache de stats, bases e ligas por 24h** em `%APPDATA%/PoE Price Overlay/cache`. Cache vencido
@@ -110,7 +119,7 @@ realmente não cabem. Três nunca.
 - **A tela só abre o trade oficial e o repositório do app.** O main confere a origem antes do `openExternal`.
 - **Objeto reativo do Vue não passa no IPC.** Usar `paraIpc` antes de `invoke`.
 - `EXEMPLO_AO_ABRIR=<chave>` abre um item de `main/itens-exemplo.ts` na subida (`poe1-raro`,
-  `poe1-avancado`, `poe1-moeda`, `poe2-raro`, `poe2-moeda`), uma aba (`moedas`, `historico`) ou as configurações (`configuracoes`), só fora
+  `poe1-avancado`, `poe1-moeda`, `poe2-raro`, `poe2-moeda`), ou uma página (`bulk`, `moedas`, `historico`, `configuracoes`), só fora
   do app empacotado.
 
 ## poe.ninja
@@ -122,6 +131,9 @@ realmente não cabem. Três nunca.
 - Categorias em `CATEGORIAS` de `main/ninja/cotacoes-ninja.ts`. Categoria que falha é pulada.
 - Tabela em memória por 15 minutos. Falhou, usa a vencida. Nunca carregou, o trade assume.
 - A liga é a mesma escolhida para o trade, os nomes batem nos dois serviços.
+- **Proporção do bulk** (`proporcao` em `compartilhado/ninja`) conta na moeda pequena do jogo, chaos no PoE 1 e
+  exalted no PoE 2. Abaixo de 1 vira `quero : 1` ("17,6 : 1"), acima vira `1 : pago`. As listas da página de bulk e de
+  moedas ficam em `MOEDAS_DO_BULK` e `MOEDAS_DO_MERCADO` de `main/ninja/cotacoes-ninja.ts`.
 
 ## Configurações
 
@@ -131,7 +143,7 @@ realmente não cabem. Três nunca.
   arquivo e não pode receber tecla que o uiohook não conhece.
 - Liga vazia significa automática: a chave sai do arquivo em vez de guardar o nome.
 - Atalho com letra ou número exige `Ctrl` ou `Alt`. `Ctrl+C` é recusado, colide com a tecla que o app manda.
-- A tela de configurações é o mesmo `index.html` do overlay, aberto com `#configuracoes`.
+- Configurações é uma página do app (`PaginaConfiguracoes.vue`), não tem janela própria.
 - Estilo usado por mais de uma tela fica em `renderer/src/estilos/componentes.css`.
 
 ## Distribuição

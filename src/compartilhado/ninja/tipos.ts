@@ -34,7 +34,17 @@ export interface Cambio {
 export interface Mercado {
     liga: string
     cambio: Cambio
+    // Moedas caras, mostradas pelo valor.
     moedas: CotacaoNinja[]
+    // Itens baratos trocados em pilha, mostrados na proporção do Currency Exchange.
+    bulk: CotacaoNinja[]
+}
+
+// "Você quer 17,6, você paga 1 chaos", como a tela de Currency Exchange do jogo.
+export interface Proporcao {
+    quero: number
+    pago: number
+    moeda: string
 }
 
 export interface Valor {

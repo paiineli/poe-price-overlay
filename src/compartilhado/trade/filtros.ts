@@ -53,6 +53,7 @@ export function sugerirFiltros(item: Item, indice: IndiceStats, fatorMinimo = 0.
             texto: mod.texto,
             valor: encontrado.valor,
             minimo: calcularMinimo(encontrado.valor, fatorMinimo),
+            maximo: null,
             ativo: !ORIGENS_DESLIGADAS.includes(mod.origem),
             origem: mod.origem,
             ...(mod.afixo && { afixo: mod.afixo }),

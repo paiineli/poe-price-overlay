@@ -102,6 +102,15 @@ describe('consulta do trade', () => {
         expect(consulta.query.stats[0].filters[0]).toEqual({ id: 'implicit.stat_2901986750', value: { min: 9 }, disabled: true })
     })
 
+    it('máximo preenchido vai junto com o mínimo', () => {
+        const item = itemCopiado('poe1/armadura-rara.txt')
+        const filtros = sugerirFiltros(item, indice)
+        filtros[1].maximo = 130
+        const consulta = montarConsulta('poe1', item, item.base, filtros, [])
+
+        expect(consulta.query.stats[0].filters[1]).toEqual({ id: 'explicit.stat_3299347043', value: { min: 100, max: 130 }, disabled: false })
+    })
+
     it('único busca por nome e base, respeitando corrompido', () => {
         const item = itemCopiado('poe1/unico-corrompido.txt')
         const consulta = montarConsulta('poe1', item, item.base, [], sugerirFiltrosItem('poe1', item))

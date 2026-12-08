@@ -1,8 +1,8 @@
 import type { LigasDoJogo } from '@compartilhado/configuracoes'
 import type { Item } from '@compartilhado/item'
 import type { Jogo } from '@compartilhado/jogo'
-import { falha, sucesso, type Resultado } from '@compartilhado/resultado'
 import type { Mercado } from '@compartilhado/ninja'
+import { falha, sucesso, type Resultado } from '@compartilhado/resultado'
 import {
     montarConsulta,
     resolverBase,
@@ -18,6 +18,8 @@ import { cotarNoNinja, obterMercadoNinja } from '../ninja/cotacoes-ninja'
 import { ANUNCIOS_POR_FETCH, buscarAnuncios, enderecoSite, ErroTrade, pesquisar, type RespostaFetch } from './cliente-trade'
 import { carregarDadosTrade, ligaEmUso, listarLigas } from './dados-trade'
 import { LimiteAtingido } from './limite-requisicoes'
+
+const ANUNCIOS_MOSTRADOS = 20
 
 export async function prepararConsulta(jogo: Jogo, item: Item): Promise<Resultado<ConsultaPreparada>> {
     return tratarErros(async () => {
@@ -52,8 +54,12 @@ export async function buscarPrecos(pedido: PedidoBusca): Promise<Resultado<Resul
         const consulta = montarConsulta(pedido.jogo, pedido.item, base, pedido.filtros, pedido.filtrosItem)
 
         const busca = await pesquisar(pedido.jogo, pedido.liga, consulta)
-        const ids = busca.result.slice(0, ANUNCIOS_POR_FETCH)
-        const anuncios = ids.length ? lerAnuncios(await buscarAnuncios(pedido.jogo, ids, busca.id)) : []
+        // Dois fetches de dez enchem a tabela sem chegar perto do limite de fetch, que é bem mais largo que o de busca.
+        const anuncios = []
+        for (let inicio = 0; inicio < Math.min(busca.result.length, ANUNCIOS_MOSTRADOS); inicio += ANUNCIOS_POR_FETCH) {
+            const ids = busca.result.slice(inicio, inicio + ANUNCIOS_POR_FETCH)
+            anuncios.push(...lerAnuncios(await buscarAnuncios(pedido.jogo, ids, busca.id)))
+        }
 
         return { total: busca.total, anuncios, enderecoSite: enderecoSite(pedido.jogo, pedido.liga, busca.id) }
     })
@@ -62,7 +68,7 @@ export async function buscarPrecos(pedido: PedidoBusca): Promise<Resultado<Resul
 function lerAnuncios(resposta: RespostaFetch): Anuncio[] {
     return resposta.result
         .filter((anuncio) => anuncio !== null)
-        .map(({ id, listing }) => ({
+        .map(({ id, listing, item }) => ({
             id,
             valor: listing.price?.amount ?? null,
             moeda: listing.price?.currency ?? null,
@@ -70,7 +76,8 @@ function lerAnuncios(resposta: RespostaFetch): Anuncio[] {
             // O trade manda um objeto quando a conta está online e null quando não está.
             online: Boolean(listing.account.online),
             indexadoEm: listing.indexed,
-            whisper: listing.whisper ?? null
+            whisper: listing.whisper ?? null,
+            nivelItem: item?.ilvl ?? null
         }))
 }
 

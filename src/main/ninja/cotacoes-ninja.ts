@@ -17,10 +17,40 @@ const CATEGORIAS: Record<Jogo, string[]> = {
 // O jogador pensa em div e na moeda de troca do dia a dia, chaos no PoE 1 e exalted no PoE 2.
 const MOEDA_SECUNDARIA: Record<Jogo, string> = { poe1: 'divine', poe2: 'exalted' }
 
-// As moedas que o jogador troca no dia a dia. A moeda base do jogo fica de fora, ela é a unidade das outras.
+// Moedas caras, que o jogador quer saber quanto valem. A moeda base do jogo fica de fora, ela é a unidade das outras.
 const MOEDAS_DO_MERCADO: Record<Jogo, string[]> = {
-    poe1: ['Divine Orb', 'Exalted Orb', 'Mirror of Kalandra', 'Orb of Annulment', 'Orb of Alchemy', 'Vaal Orb', 'Orb of Fusing', 'Chromatic Orb', "Gemcutter's Prism", 'Orb of Scouring'],
-    poe2: ['Exalted Orb', 'Chaos Orb', 'Mirror of Kalandra', 'Orb of Annulment', 'Orb of Alchemy', 'Regal Orb', 'Vaal Orb', "Gemcutter's Prism", "Artificer's Orb", 'Orb of Chance']
+    poe1: ['Divine Orb', 'Exalted Orb', 'Mirror of Kalandra', 'Orb of Annulment', "Gemcutter's Prism", 'Sacred Crystallised Lifeforce'],
+    poe2: ['Exalted Orb', 'Chaos Orb', 'Mirror of Kalandra', 'Orb of Annulment', "Gemcutter's Prism", 'Greater Exalted Orb']
+}
+
+// Itens baratos que se trocam em pilha no Currency Exchange. Aparecem na proporção, "17,6 : 1".
+const MOEDAS_DO_BULK: Record<Jogo, string[]> = {
+    poe1: [
+        'Vivid Crystallised Lifeforce',
+        'Primal Crystallised Lifeforce',
+        'Wild Crystallised Lifeforce',
+        'Orb of Alchemy',
+        'Orb of Fusing',
+        'Chromatic Orb',
+        'Orb of Alteration',
+        "Jeweller's Orb",
+        'Orb of Scouring',
+        'Vaal Orb',
+        'Orb of Regret',
+        "Cartographer's Chisel"
+    ],
+    poe2: [
+        'Orb of Transmutation',
+        'Orb of Augmentation',
+        'Orb of Alchemy',
+        'Regal Orb',
+        'Vaal Orb',
+        "Artificer's Orb",
+        "Glassblower's Bauble",
+        "Arcanist's Etcher",
+        "Armourer's Scrap",
+        "Blacksmith's Whetstone"
+    ]
 }
 
 // O poe.ninja recalcula os preços a cada poucos minutos. Quinze minutos de cache não perdem nada.
@@ -50,8 +80,13 @@ export async function obterMercadoNinja(jogo: Jogo, liga: string): Promise<Merca
         liga,
         cambio: cambioDoDia(tabela),
         // Moeda que o poe.ninja não lista na liga só fica de fora.
-        moedas: MOEDAS_DO_MERCADO[jogo].map((nome) => cotarPorNome(tabela, nome)).filter((cotacao) => cotacao !== null)
+        moedas: cotarLista(tabela, MOEDAS_DO_MERCADO[jogo]),
+        bulk: cotarLista(tabela, MOEDAS_DO_BULK[jogo])
     }
+}
+
+function cotarLista(tabela: TabelaNinja, nomes: string[]): CotacaoNinja[] {
+    return nomes.map((nome) => cotarPorNome(tabela, nome)).filter((cotacao) => cotacao !== null)
 }
 
 async function obterTabela(jogo: Jogo, liga: string): Promise<TabelaNinja | null> {
