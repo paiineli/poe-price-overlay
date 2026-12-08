@@ -23,7 +23,13 @@ jobs:
       - run: npm test
       - run: npm run typecheck
 
-      # O electron-builder cria o release como rascunho, que só aparece para o público depois de publicado no site.
+      # O instalador e o portátil sobem em paralelo, e sem release pronto cada um criava o seu.
+      # Com o rascunho criado antes, o electron-builder acha esse e manda tudo para ele.
+      - run: gh release create ${{ github.ref_name }} --draft --title ${{ github.ref_name }} --notes ""
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # O release continua rascunho, e só aparece para o público depois de publicado no site.
       - run: npm run release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
