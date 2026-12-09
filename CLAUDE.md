@@ -113,6 +113,7 @@ realmente não cabem. Três nunca.
   seguido troca o item na hora. Com o app em foco, o atalho devolve o foco ao último jogo (`focarUltimoJogo`) e
   consulta lá. Fechar só esconde, sair é pela bandeja.
 - **Whisper vai para a área de transferência** pelo main. O app nunca digita no jogo.
+- **Status `available`** (compra instantânea e vendedor online) em toda busca, nos dois jogos.
 - **Único busca pelo nome**, sem filtro de mod.
 - **Cache de stats, bases e ligas por 24h** em `%APPDATA%/PoE Price Overlay/cache`. Cache vencido
   ainda serve quando a API falha.

@@ -109,6 +109,7 @@ describe('consulta do trade', () => {
         const item = itemCopiado('poe1/armadura-rara.txt')
         const consulta = montarConsulta('poe1', item, item.base, sugerirFiltros(item, indice), sugerirFiltrosItem('poe1', item))
 
+        expect(consulta.query.status).toEqual({ option: 'available' })
         expect(consulta.query.type).toBe('Astral Plate')
         expect(consulta.query.name).toBeUndefined()
         expect(consulta.query.filters['type_filters'].filters['rarity']).toEqual({ option: 'nonunique' })

@@ -40,7 +40,7 @@ the copied text is split into blocks by the game's `--------` lines and read int
 
 **// the price check**
 
-the reader's output becomes a query for the official trade api, `/api/trade` for poe 1 and `/api/trade2` for poe 2. one search and two fetches per check, the twenty cheapest online listings shown in a table with price, seller, item level and age.
+the reader's output becomes a query for the official trade api, `/api/trade` for poe 1 and `/api/trade2` for poe 2. one search and two fetches per check, the twenty cheapest listings, instant buyout and in person, shown in a table with price, seller, item level and age.
 
 - **uniques are searched by name**, plus corruption, links and map tier where they apply. their numbers rarely move the price
 - **rares and magic items are searched by base and modifiers.** each modifier becomes a filter at 90% of its value, so one point of difference does not empty the search. small values keep their own number, a `+1 to level of socketed gems` stays at 1

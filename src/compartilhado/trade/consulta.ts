@@ -5,7 +5,7 @@ import type { FiltroItem, FiltroModificador } from './tipos'
 // Formato do corpo do POST /search do trade. Só os campos que o app usa.
 export interface ConsultaTrade {
     query: {
-        status: { option: 'online' }
+        status: { option: 'available' }
         name?: string
         type?: string
         stats: { type: 'and'; filters: { id: string; value: { min?: number; max?: number }; disabled: boolean }[] }[]
@@ -27,7 +27,8 @@ const FILTRO_INFLUENCIA: Partial<Record<Influencia, string>> = {
 export function montarConsulta(jogo: Jogo, item: Item, base: string, filtros: FiltroModificador[], filtrosItem: FiltroItem[]): ConsultaTrade {
     const consulta: ConsultaTrade = {
         query: {
-            status: { option: 'online' },
+            // Compra instantânea e vendedor online juntos. Só online esconde quem vende sem estar no jogo.
+            status: { option: 'available' },
             type: base,
             stats: [{ type: 'and', filters: filtros.map(filtroStat) }],
             filters: {}

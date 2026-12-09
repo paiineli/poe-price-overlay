@@ -195,10 +195,10 @@ function abrirNoSite(): void {
                     </div>
                     <div class="cartao resumo-item">
                         <span class="numero resumo-valor">{{ consulta.resultado.total }}</span>
-                        <span class="resumo-rotulo">anúncios online</span>
+                        <span class="resumo-rotulo">anúncios disponíveis</span>
                     </div>
                 </div>
-                <p v-else class="vazio">Nenhum anúncio online com esses filtros. Desligue algum e busque de novo.</p>
+                <p v-else class="vazio">Nenhum anúncio disponível com esses filtros. Desligue algum e busque de novo.</p>
 
                 <div v-if="consulta.resultado.anuncios.length" class="cartao surgir" :class="{ 'resumo-velho': resultadoVelho }">
                     <div class="cabecalho-cartao">
