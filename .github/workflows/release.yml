@@ -1,6 +1,6 @@
 name: release
 
-# Uma tag v* (ex. v0.2.0) gera o instalador e a versão portátil e publica no release do GitHub.
+# Uma tag v* (ex. v0.2.0) gera o instalador e publica no release do GitHub.
 on:
   push:
     tags: ['v*']
@@ -23,8 +23,7 @@ jobs:
       - run: npm test
       - run: npm run typecheck
 
-      # O instalador e o portátil sobem em paralelo, e sem release pronto cada um criava o seu.
-      # Com o rascunho criado antes, o electron-builder acha esse e manda tudo para ele.
+      # Com o rascunho criado antes, o electron-builder acha esse e manda o instalador para ele.
       - run: gh release create ${{ github.ref_name }} --draft --title ${{ github.ref_name }} --notes ""
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

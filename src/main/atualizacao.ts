@@ -13,8 +13,8 @@ export function estadoAtualizacao(): EstadoAtualizacao {
 
 // Baixa em segundo plano e instala ao fechar o app, sem interromper quem está jogando.
 export function iniciarAtualizacaoAutomatica(): void {
-    // A versão portátil não tem instalador para trocar, e em desenvolvimento não existe versão publicada.
-    if (!app.isPackaged || process.env['PORTABLE_EXECUTABLE_DIR']) return
+    // Em desenvolvimento não existe versão publicada para comparar.
+    if (!app.isPackaged) return
 
     const { autoUpdater } = electronUpdater
     autoUpdater.on('checking-for-update', () => (estado = 'procurando'))

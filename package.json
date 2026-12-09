@@ -73,17 +73,13 @@
     "win": {
       "icon": "resources/icon.png",
       "target": [
-        "nsis",
-        "portable"
+        "nsis"
       ]
     },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
       "artifactName": "poe-price-overlay-setup-${version}.${ext}"
-    },
-    "portable": {
-      "artifactName": "poe-price-overlay-portable-${version}.${ext}"
     },
     "publish": {
       "provider": "github",

@@ -89,8 +89,7 @@ the settings page in the sidebar, or the tray menu, opens them. everything is sa
 
 grab the latest build from [releases](https://github.com/paiineli/poe-price-overlay/releases).
 
-- **setup** installs for the current user, no admin prompt, and updates itself in the background. a new version is installed when the app closes, never in the middle of a map
-- **portable** is a single exe that runs from anywhere and shares the settings with the setup. it does not update itself
+the setup installs for the current user, no admin prompt, and updates itself in the background. a new version is installed when the app closes, never in the middle of a map. there is no portable build, one exe that always updates is simpler to support than two.
 
 windows smartscreen may warn on the first run, the builds are not code signed.
 
@@ -113,10 +112,10 @@ npm run dev        # app with hot reload
 npm test           # item reader tests
 npm run typecheck
 npm run build
-npm run dist       # installer and portable exe in release/
+npm run dist       # installer in release/
 ```
 
-a `v*` tag pushed to github builds both on actions and attaches them to a draft release.
+a `v*` tag pushed to github builds the installer on actions and attaches it to a draft release.
 
 without the game open, the tray icon menu has a sample item for each game. `EXEMPLO_AO_ABRIR=poe1-moeda npm run dev` opens one on start (`poe1-raro`, `poe1-avancado`, `poe1-moeda`, `poe2-raro`, `poe2-moeda`). `bulk`, `moedas`, `historico` and `configuracoes` open that page instead.
 
