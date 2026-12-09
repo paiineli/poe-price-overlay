@@ -88,6 +88,10 @@ function variantesDoModelo(mod: Modificador): { modelo: string; valor: number }[
     if (mod.modelo.includes(' reduced ')) variantes.push({ modelo: mod.modelo.replace(' reduced ', ' increased '), valor: -Math.abs(valor) })
     if (mod.modelo.includes(' less ')) variantes.push({ modelo: mod.modelo.replace(' less ', ' more '), valor: -Math.abs(valor) })
 
+    // O trade do PoE 2 guarda parte dos stats sem o sinal ("#% to Chaos Resistance").
+    for (const variante of [...variantes]) {
+        if (variante.modelo.includes('+#')) variantes.push({ ...variante, modelo: variante.modelo.replace('+#', '#') })
+    }
     return variantes
 }
 

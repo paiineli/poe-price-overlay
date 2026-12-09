@@ -41,6 +41,21 @@ describe('filtros sugeridos', () => {
         expect(sugerirFiltros(item, indiceGemas)[0]).toMatchObject({ valor: 1, minimo: 1 })
     })
 
+    it('acha o stat do PoE 2 guardado sem o sinal', () => {
+        const indiceResistencias = montarIndiceStats([
+            {
+                entries: [
+                    { id: 'implicit.stat_4220027924', text: '#% to Cold Resistance', type: 'implicit' },
+                    { id: 'explicit.stat_3372524247', text: '#% to Fire Resistance', type: 'explicit' }
+                ]
+            }
+        ])
+        const filtros = sugerirFiltros(itemCopiado('poe2/anel-raro.txt'), indiceResistencias)
+
+        expect(filtros.map((filtro) => filtro.statId)).toEqual(['implicit.stat_4220027924', 'explicit.stat_3372524247'])
+        expect(filtros[1]).toMatchObject({ valor: 31, minimo: 27 })
+    })
+
     it('mod de duas linhas vira um filtro só', () => {
         const imunidade = 'Grants Immunity to Bleeding for # seconds if used while Bleeding\nGrants Immunity to Corrupted Blood for # seconds if used while affected by Corrupted Blood'
         const indiceFrasco = montarIndiceStats([
