@@ -141,6 +141,13 @@ describe('consulta do trade', () => {
         expect(consulta.query.filters['map_filters'].filters['map_tier']).toEqual({ min: 16, max: 16 })
     })
 
+    it('grupo de filtro vai ligado, senão o site abre a busca sem ele', () => {
+        const item = itemCopiado('poe2/gema.txt')
+        const consulta = montarConsulta('poe2', item, item.base, [], sugerirFiltrosItem('poe2', item))
+
+        expect(consulta.query.filters['misc_filters']).toEqual({ disabled: false, filters: { gem_level: { min: 20 }, corrupted: { option: 'false' } } })
+    })
+
     it('link não entra no PoE 2', () => {
         const item = itemCopiado('poe2/armadura-rara.txt')
         const consulta = montarConsulta('poe2', item, item.base, [], sugerirFiltrosItem('poe2', item))

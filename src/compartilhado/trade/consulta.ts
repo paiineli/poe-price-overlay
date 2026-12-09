@@ -9,7 +9,7 @@ export interface ConsultaTrade {
         name?: string
         type?: string
         stats: { type: 'and'; filters: { id: string; value: { min?: number; max?: number }; disabled: boolean }[] }[]
-        filters: Record<string, { filters: Record<string, unknown> }>
+        filters: Record<string, { disabled: boolean; filters: Record<string, unknown> }>
     }
     sort: { price: 'asc' }
 }
@@ -85,7 +85,8 @@ function filtroStat(filtro: FiltroModificador): ConsultaTrade['query']['stats'][
 }
 
 function adicionarFiltro(consulta: ConsultaTrade, grupo: string, nome: string, valor: unknown): void {
-    consulta.query.filters[grupo] ??= { filters: {} }
+    // Sem o disabled explícito o site abre o grupo desligado e traz tudo, mesmo a API tendo filtrado.
+    consulta.query.filters[grupo] ??= { disabled: false, filters: {} }
     consulta.query.filters[grupo].filters[nome] = valor
 }
 
