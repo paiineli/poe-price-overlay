@@ -153,7 +153,7 @@ realmente não cabem. Três nunca.
   `.github/workflows/release.yml`, que publica os dois num release em rascunho.
 - **Atualização automática só no instalado.** Em desenvolvimento e no portátil (`PORTABLE_EXECUTABLE_DIR`)
   o `electron-updater` nem inicia. Erro de atualização é silencioso, nunca vira janela no jogo.
-- Com o repositório privado a atualização não acha os releases. Ela passa a funcionar quando ficar público.
+- O app só vê release publicado. Rascunho que o workflow cria não chega em ninguém até ser publicado.
 - Os módulos nativos ficam fora do asar (`asarUnpack`) e não são recompilados (`npmRebuild: false`),
   os dois já trazem binário pronto por plataforma.
 
