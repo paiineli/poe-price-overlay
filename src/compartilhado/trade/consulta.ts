@@ -46,22 +46,23 @@ export function montarConsulta(jogo: Jogo, item: Item, base: string, filtros: Fi
     // No PoE 2 nível e qualidade do item moram no grupo de tipo, no PoE 1 no grupo de diversos.
     const grupoNivel = jogo === 'poe2' ? 'type_filters' : 'misc_filters'
 
+    // Nível de gema, tier, links e qualidade vão exatos: o preço de venda vem de quem anuncia igual, não acima.
     for (const filtro of filtrosItem.filter((candidato) => candidato.ativo)) {
         switch (filtro.chave) {
             case 'nivelGema':
-                adicionarFiltro(consulta, 'misc_filters', 'gem_level', { min: item.nivelGema })
+                adicionarFiltro(consulta, 'misc_filters', 'gem_level', { min: item.nivelGema, max: item.nivelGema })
                 break
             case 'tierMapa':
                 adicionarFiltro(consulta, 'map_filters', 'map_tier', { min: item.tierMapa, max: item.tierMapa })
                 break
             case 'links':
-                adicionarFiltro(consulta, 'socket_filters', 'links', { min: item.engastes?.maiorLink })
+                adicionarFiltro(consulta, 'socket_filters', 'links', { min: item.engastes?.maiorLink, max: item.engastes?.maiorLink })
                 break
             case 'corrompido':
                 adicionarFiltro(consulta, 'misc_filters', 'corrupted', { option: String(item.corrompido) })
                 break
             case 'qualidade':
-                adicionarFiltro(consulta, grupoNivel, 'quality', { min: item.qualidade })
+                adicionarFiltro(consulta, grupoNivel, 'quality', { min: item.qualidade, max: item.qualidade })
                 break
             case 'nivelItem':
                 adicionarFiltro(consulta, grupoNivel, 'ilvl', { min: item.nivelItem })

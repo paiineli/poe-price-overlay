@@ -105,7 +105,7 @@ realmente não cabem. Três nunca.
   Valor em que a margem não chega a um ponto fica com o próprio valor como mínimo.
 - **Mod de duas linhas é um stat só no trade**, com as linhas separadas por `\n`. A dupla é tentada antes da linha sozinha.
 - **Propriedades do item viram chips** (`sugerirFiltrosItem`): links, influência, corrompido, qualidade, ilvl, nível de gema
-  e tier de mapa. Liga o que pesa no preço daquele tipo de item.
+  e tier de mapa. Liga o que pesa no preço daquele tipo de item. Nível de gema, tier, links e qualidade buscam o valor exato.
 - **A busca é manual.** Nada sai para o trade antes do clique em buscar, para poupar o limite. Filtro mexido depois
   da busca apaga o resultado antigo e pede busca nova. O botão fica travado com contagem enquanto `liberaEm` não passar
   (`situacaoLimiteBusca` no main, lida de segundo em segundo por `acompanharLimite`).

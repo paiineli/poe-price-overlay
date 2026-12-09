@@ -25,7 +25,7 @@ export function sugerirFiltrosItem(jogo: Jogo, item: Item): FiltroItem[] {
     }
 
     if (item.qualidade !== undefined && item.qualidade > 0) {
-        filtros.push({ chave: 'qualidade', rotulo: `${item.qualidade}%+ qualidade`, ativo: ehGema })
+        filtros.push({ chave: 'qualidade', rotulo: `${item.qualidade}% qualidade`, ativo: ehGema })
     }
     if (item.nivelItem !== undefined && !ehGema && !ehMapa && item.raridade !== 'Unique') {
         filtros.push({ chave: 'nivelItem', rotulo: `ilvl ${item.nivelItem}+`, ativo: false })

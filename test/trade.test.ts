@@ -113,7 +113,7 @@ describe('consulta do trade', () => {
         expect(consulta.query.type).toBe('Astral Plate')
         expect(consulta.query.name).toBeUndefined()
         expect(consulta.query.filters['type_filters'].filters['rarity']).toEqual({ option: 'nonunique' })
-        expect(consulta.query.filters['socket_filters'].filters['links']).toEqual({ min: 5 })
+        expect(consulta.query.filters['socket_filters'].filters['links']).toEqual({ min: 5, max: 5 })
         expect(consulta.query.filters['misc_filters'].filters).toEqual({ shaper_item: { option: 'true' }, elder_item: { option: 'true' } })
         expect(consulta.query.stats[0].filters[0]).toEqual({ id: 'implicit.stat_2901986750', value: { min: 9 }, disabled: true })
     })
@@ -146,7 +146,7 @@ describe('consulta do trade', () => {
         const item = itemCopiado('poe2/gema.txt')
         const consulta = montarConsulta('poe2', item, item.base, [], sugerirFiltrosItem('poe2', item))
 
-        expect(consulta.query.filters['misc_filters']).toEqual({ disabled: false, filters: { gem_level: { min: 20 }, corrupted: { option: 'false' } } })
+        expect(consulta.query.filters['misc_filters']).toEqual({ disabled: false, filters: { gem_level: { min: 20, max: 20 }, corrupted: { option: 'false' } } })
     })
 
     it('link não entra no PoE 2', () => {
