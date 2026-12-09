@@ -15,6 +15,7 @@ export const Canal = {
     CopiarTexto: 'app:copiar-texto',
     ObterSobre: 'app:sobre',
     InstalarAtualizacao: 'app:instalar-atualizacao',
+    ProgressoAtualizacao: 'app:progresso-atualizacao',
     ObterConfiguracoes: 'configuracoes:obter',
     SalvarConfiguracoes: 'configuracoes:salvar',
     ListarLigas: 'configuracoes:ligas'
@@ -35,6 +36,13 @@ export interface ItemFalhouPayload {
 }
 
 export type EstadoAtualizacao = 'desligada' | 'procurando' | 'atualizado' | 'baixando' | 'pronta' | 'erro'
+
+// O que a janelinha de atualização mostra enquanto a versão nova desce, na abertura do app.
+export interface ProgressoAtualizacao {
+    etapa: 'baixando' | 'instalando'
+    versao: string
+    porcentagem: number
+}
 
 export interface Sobre {
     versao: string

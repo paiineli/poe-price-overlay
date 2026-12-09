@@ -89,7 +89,7 @@ the settings page in the sidebar, or the tray menu, opens them. everything is sa
 
 grab the latest build from [releases](https://github.com/paiineli/poe-price-overlay/releases).
 
-the setup installs for the current user, no admin prompt, and updates itself in the background. a new version is installed when the app closes, never in the middle of a map. there is no portable build, one exe that always updates is simpler to support than two.
+the setup installs for the current user, no admin prompt, and keeps itself updated. a version found when the app opens downloads in a small window with the logo and a progress bar, like discord, and the app restarts on it. one found later, with the app already running, downloads in the background and installs when the app closes, never in the middle of a map. there is no portable build, one exe that always updates is simpler to support than two.
 
 windows smartscreen may warn on the first run, the builds are not code signed.
 

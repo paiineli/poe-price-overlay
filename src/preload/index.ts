@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { Configuracoes, LigasDoJogo } from '../compartilhado/configuracoes'
-import { Canal, type ItemCopiadoPayload, type ItemFalhouPayload, type Pagina, type Sobre } from '../compartilhado/ipc'
+import { Canal, type ItemCopiadoPayload, type ItemFalhouPayload, type Pagina, type ProgressoAtualizacao, type Sobre } from '../compartilhado/ipc'
 import type { Item } from '../compartilhado/item'
 import type { Jogo } from '../compartilhado/jogo'
 import type { Mercado } from '../compartilhado/ninja'
@@ -47,6 +47,9 @@ const api = {
     },
     instalarAtualizacao(): void {
         ipcRenderer.send(Canal.InstalarAtualizacao)
+    },
+    aoProgressoAtualizacao(callback: (progresso: ProgressoAtualizacao) => void): void {
+        ipcRenderer.on(Canal.ProgressoAtualizacao, (_: IpcRendererEvent, progresso: ProgressoAtualizacao) => callback(progresso))
     },
     obterConfiguracoes(): Promise<Configuracoes> {
         return ipcRenderer.invoke(Canal.ObterConfiguracoes)
