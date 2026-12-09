@@ -115,7 +115,7 @@ npm run build
 npm run dist       # installer in release/
 ```
 
-a `v*` tag pushed to github builds the installer on actions and attaches it to a draft release.
+a `v*` tag pushed to github builds the installer on actions and publishes the release once every file is uploaded.
 
 without the game open, the tray icon menu has a sample item for each game. `EXEMPLO_AO_ABRIR=poe1-moeda npm run dev` opens one on start (`poe1-raro`, `poe1-avancado`, `poe1-moeda`, `poe2-raro`, `poe2-moeda`). `bulk`, `moedas`, `historico` and `configuracoes` open that page instead.
 

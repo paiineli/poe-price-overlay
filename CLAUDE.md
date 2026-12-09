@@ -150,11 +150,12 @@ realmente não cabem. Três nunca.
 ## Distribuição
 
 - `npm run dist` gera o instalador (nsis) em `release/`. Tag `v*` no GitHub roda o
-  `.github/workflows/release.yml`, que publica num release em rascunho. Não existe versão portátil.
+  `.github/workflows/release.yml`, que publica o release sozinho no fim. Não existe versão portátil.
 - **Em desenvolvimento o `electron-updater` nem inicia.** Erro de atualização é silencioso, nunca vira janela no jogo.
 - **Versão achada na abertura desce com a janelinha** (`janela-atualizacao.ts`, `TelaAtualizacao.vue`, mesmo `index.html`
   com `#atualizacao`) e reinicia o app atualizado. Procura acima de 15s ou achada depois vira download em segundo plano.
-- O app só vê release publicado. Rascunho que o workflow cria não chega em ninguém até ser publicado.
+- O release fica em rascunho só durante o envio e é publicado no último passo, para o app nunca achar o
+  `latest.yml` antes do instalador. Tag empurrada é versão no ar para todo mundo.
 - Os módulos nativos ficam fora do asar (`asarUnpack`) e não são recompilados (`npmRebuild: false`),
   os dois já trazem binário pronto por plataforma.
 
