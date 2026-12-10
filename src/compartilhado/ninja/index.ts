@@ -1,2 +1,2 @@
 export { cambioDoDia, cotar, cotarPorNome, escolherExibicao, montarTabela, proporcao } from './tabela'
-export type { Cambio, CotacaoNinja, Mercado, Proporcao, RespostaNinja, TabelaNinja, Valor } from './tipos'
+export type { CotacaoNinja, Mercado, RespostaNinja, TabelaNinja, Valor } from './tipos'

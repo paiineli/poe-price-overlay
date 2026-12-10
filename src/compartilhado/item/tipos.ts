@@ -34,7 +34,7 @@ export interface Requisitos {
     inteligencia?: number
 }
 
-export interface Pilha {
+interface Pilha {
     atual: number
     maximo: number
 }

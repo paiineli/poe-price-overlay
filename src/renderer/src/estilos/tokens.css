@@ -50,7 +50,6 @@
     --fonte-codigo: ui-monospace, Consolas, monospace;
 
     /* Raios menores que os do site, a janela do overlay é pequena. */
-    --raio: 20px;
     --raio-medio: 16px;
     --raio-pequeno: 10px;
     --transicao: 160ms ease;

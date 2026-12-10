@@ -15,10 +15,6 @@ const setForegroundWindow = user32.func('bool __stdcall SetForegroundWindow(void
 // A última janela do jogo vista em foco. Com o app em foco, o atalho devolve o foco para ela antes de copiar.
 let ultimoJogo: { janela: unknown; jogo: Jogo } | null = null
 
-export function tituloJanelaAtiva(): string {
-    return lerTitulo(getForegroundWindow())
-}
-
 function lerTitulo(janela: unknown): string {
     if (!janela) return ''
 

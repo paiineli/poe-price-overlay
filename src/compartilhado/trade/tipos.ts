@@ -23,7 +23,7 @@ export interface FiltroModificador {
 }
 
 // Propriedades do item que viram filtro além dos mods. O jogador liga e desliga cada uma.
-export type ChaveFiltroItem = 'nivelItem' | 'qualidade' | 'nivelGema' | 'tierMapa' | 'links' | 'corrompido' | 'influencias'
+type ChaveFiltroItem = 'nivelItem' | 'qualidade' | 'nivelGema' | 'tierMapa' | 'links' | 'corrompido' | 'influencias'
 
 export interface FiltroItem {
     chave: ChaveFiltroItem
