@@ -169,7 +169,7 @@ function abrirNoSite(): void {
 
                 <div v-if="usoLimite" class="limite">
                     <div class="limite-barra">
-                        <span class="limite-cheio" :class="{ 'limite-perto': usoLimite.porcentagem >= 75 }" :style="{ width: `${usoLimite.porcentagem}%` }"></span>
+                        <span class="limite-cheio" :class="{ 'limite-perto': usoLimite.porcentagem >= 75 }" :style="{ '--porcentagem': `${usoLimite.porcentagem}%` }"></span>
                     </div>
                     <span class="limite-texto">{{ usoLimite.usadas }} de {{ usoLimite.maximo }} buscas em {{ usoLimite.periodoS }}s</span>
                 </div>
@@ -265,6 +265,7 @@ function abrirNoSite(): void {
 
 .limite-cheio {
     display: block;
+    width: var(--porcentagem);
     height: 100%;
     border-radius: inherit;
     background: var(--ok);

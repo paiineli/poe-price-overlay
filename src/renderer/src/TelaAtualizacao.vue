@@ -19,7 +19,7 @@ window.overlay.aoProgressoAtualizacao((novo) => (progresso.value = novo))
                 <template v-else>procurando atualização</template>
             </p>
             <div class="tela-barra" role="progressbar" :aria-valuenow="progresso?.porcentagem ?? 0" aria-valuemin="0" aria-valuemax="100">
-                <span class="tela-cheio" :style="{ width: `${progresso?.porcentagem ?? 0}%` }"></span>
+                <span class="tela-cheio" :style="{ '--porcentagem': `${progresso?.porcentagem ?? 0}%` }"></span>
             </div>
             <span class="tela-porcentagem">{{ progresso?.porcentagem ?? 0 }}%</span>
         </div>
@@ -73,6 +73,7 @@ window.overlay.aoProgressoAtualizacao((novo) => (progresso.value = novo))
 
 .tela-cheio {
     display: block;
+    width: var(--porcentagem);
     height: 100%;
     border-radius: inherit;
     background: var(--destaque);
