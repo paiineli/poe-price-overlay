@@ -45,7 +45,9 @@ O que monta a busca (`compartilhado/trade`) é puro e testado. O que fala com a 
 3. Busca no trade (`/api/trade` no PoE 1, `/api/trade2` no PoE 2) e lista de preços. **Feito.**
 4. Preço de moeda, runa e carta pelo poe.ninja. **Feito.**
 5. Configurações, instalador e atualização automática pelo GitHub Releases. **Feito.**
-6. App em janela cheia com menu lateral, busca manual e proporção do bulk (v0.3.0). **Feito.**
+6. App em janela cheia com menu lateral, busca manual e proporção do bulk. **Feito.**
+
+A numeração recomeçou em 0.1.0 em dezembro de 2026, com as releases anteriores apagadas.
 
 ## Regras do jogo que não podem ser quebradas
 
