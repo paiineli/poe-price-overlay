@@ -23,8 +23,7 @@
 <h3 align="center"><a href="https://github.com/paiineli/poe-price-overlay/releases/latest"><ins>Baixar para Windows</ins></a> &nbsp;·&nbsp; <a href="#como-começar"><ins>Como começar →</ins></a></h3>
 
 <p align="center">
-  <!-- TODO: capturar o app aberto na metade esquerda da tela por cima do jogo, com um item raro e os anúncios -->
-  <img src="../assets/readme-hero.png" alt="PoE Price Overlay aberto ao lado do jogo, mostrando uma armadura rara, os filtros de modificador e os vinte anúncios mais baratos do trade" width="960" />
+  <img src="../assets/readme-hero.png" alt="Página de consulta de um elmo raro Elder, com os filtros de modificador e seus tiers à esquerda e os anúncios mais baratos em divine à direita" width="960" />
 </p>
 
 ## Recursos
@@ -39,8 +38,7 @@ O `Ctrl+D` manda um único `Ctrl+Alt+C` ao jogo, lê o item e abre o app na meta
 
 </td>
 <td>
-<!-- TODO: capturar o fluxo do atalho, item com o mouse em cima no jogo e o app abrindo ao lado do inventário -->
-<img src="../assets/readme-features/price-check.gif" alt="Um item com o mouse em cima no jogo e o app abrindo à esquerda com o preço" />
+<img src="../assets/readme-features/price-check.png" alt="Consulta de uma armadura rara mostrando o preço mais barato, o típico e os anúncios em chaos" />
 </td>
 </tr>
 <tr>
@@ -52,7 +50,6 @@ Cada modificador vira um filtro a 90% do valor, com tier e prefixo ou sufixo vin
 
 </td>
 <td>
-<!-- TODO: capturar a página de consulta com os filtros de modificador, os chips do item e a barra do limite -->
 <img src="../assets/readme-features/filters.png" alt="Filtros de modificador com selo de tier, campos de mínimo e máximo e a barra do limite do trade abaixo do botão de buscar" />
 </td>
 </tr>
@@ -65,8 +62,7 @@ Moeda, fragmento, carta e runa pulam o trade e ganham a cotação do poe.ninja c
 
 </td>
 <td>
-<!-- TODO: capturar a página de bulk com uma moeda copiada e a tabela de proporções do dia -->
-<img src="../assets/readme-features/bulk.png" alt="Página de bulk mostrando quanto você quer e quanto paga por uma moeda copiada, ao lado da tabela de proporções do dia" />
+<img src="../assets/readme-features/bulk.png" alt="Página de bulk de uma Divine Orb copiada a 1 : 211 c, ao lado da tabela de proporções do dia para lifeforce e orbes comuns" />
 </td>
 </tr>
 <tr>
@@ -78,7 +74,6 @@ A página de moedas mostra a troca grande (`1 div = 211 c`) e quanto valem os or
 
 </td>
 <td>
-<!-- TODO: capturar a página de moedas do PoE 1 -->
 <img src="../assets/readme-features/currency.png" alt="Página de moedas com a taxa de divine para chaos e uma tabela das moedas caras" />
 </td>
 </tr>
@@ -91,7 +86,6 @@ As últimas trinta consultas ficam na página de histórico com o preço encontr
 
 </td>
 <td>
-<!-- TODO: capturar a página de histórico com alguns itens consultados -->
 <img src="../assets/readme-features/history.png" alt="Página de histórico listando os itens consultados com jogo, preço e horário" />
 </td>
 </tr>

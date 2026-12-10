@@ -23,8 +23,7 @@
 <h3 align="center"><a href="https://github.com/paiineli/poe-price-overlay/releases/latest"><ins>Download for Windows</ins></a> &nbsp;·&nbsp; <a href="#getting-started"><ins>Get started →</ins></a></h3>
 
 <p align="center">
-  <!-- TODO: capture the app open on the left half of the screen over the game, with a rare item and its listings -->
-  <img src="docs/assets/readme-hero.png" alt="PoE Price Overlay open beside the game, showing a rare body armour, its modifier filters and the twenty cheapest trade listings" width="960" />
+  <img src="docs/assets/readme-hero.png" alt="Price check page for a rare Elder helmet, with tiered modifier filters on the left and the cheapest trade listings in divines on the right" width="960" />
 </p>
 
 ## Features
@@ -39,8 +38,7 @@
 
 </td>
 <td>
-<!-- TODO: capture the hotkey flow, item hovered in game then the app opening beside the inventory -->
-<img src="docs/assets/readme-features/price-check.gif" alt="An item hovered in the game and the app opening on the left with its price" />
+<img src="docs/assets/readme-features/price-check.png" alt="Price check for a rare body armour showing the cheapest price, the typical price and the listings in chaos" />
 </td>
 </tr>
 <tr>
@@ -52,7 +50,6 @@ Every modifier becomes a filter at 90% of its value, with tier and prefix or suf
 
 </td>
 <td>
-<!-- TODO: capture the price check page with modifier filters, item chips and the rate limit bar -->
 <img src="docs/assets/readme-features/filters.png" alt="Modifier filters with tier badges, min and max fields, and the trade rate limit bar under the search button" />
 </td>
 </tr>
@@ -65,8 +62,7 @@ Currency, fragments, cards and runes skip the trade and get the poe.ninja rate a
 
 </td>
 <td>
-<!-- TODO: capture the bulk page with a copied currency item and the day's ratio table -->
-<img src="docs/assets/readme-features/bulk.png" alt="Bulk page showing what you want and what you pay for a copied currency, next to the day's ratio table" />
+<img src="docs/assets/readme-features/bulk.png" alt="Bulk page for a copied Divine Orb at 1 : 211 c, next to the day's ratio table for lifeforce and common orbs" />
 </td>
 </tr>
 <tr>
@@ -78,7 +74,6 @@ The currency page shows the big exchange (`1 div = 211 c`) and what the expensiv
 
 </td>
 <td>
-<!-- TODO: capture the currency page for PoE 1 -->
 <img src="docs/assets/readme-features/currency.png" alt="Currency page with the divine to chaos rate and a table of expensive currencies" />
 </td>
 </tr>
@@ -91,7 +86,6 @@ The last thirty checks stay on the history page with the price found. A click re
 
 </td>
 <td>
-<!-- TODO: capture the history page with a few checked items -->
 <img src="docs/assets/readme-features/history.png" alt="History page listing recently checked items with game, price and time" />
 </td>
 </tr>
