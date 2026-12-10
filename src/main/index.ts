@@ -1,5 +1,6 @@
 import { app, clipboard, ipcMain, shell } from 'electron'
 import { UiohookKey } from 'uiohook-napi'
+import { ENDERECO_REPOSITORIO } from '@compartilhado/app'
 import { CONFIGURACOES_PADRAO, type Configuracoes } from '@compartilhado/configuracoes'
 import { Canal, type ItemCopiadoPayload, type ItemFalhouPayload, type Pagina, type Sobre } from '@compartilhado/ipc'
 import { ErroLeituraItem, lerItem, type Item } from '@compartilhado/item'
@@ -24,7 +25,7 @@ import { situacaoLimiteBusca } from './trade/cliente-trade'
 import { buscarPrecos, listarLigasDoJogo, obterMercado, prepararConsulta } from './trade/consultar-preco'
 
 // A tela só abre o trade oficial e o repositório do app, nunca um endereço qualquer.
-const ORIGENS_PERMITIDAS = ['https://www.pathofexile.com/', 'https://github.com/paiineli/poe-price-overlay']
+const ORIGENS_PERMITIDAS = ['https://www.pathofexile.com/', ENDERECO_REPOSITORIO]
 
 // Pelo atalho o app abre ao lado do jogo sem tirar o foco dele. Pela bandeja é uma janela comum.
 type Origem = 'jogo' | 'app'

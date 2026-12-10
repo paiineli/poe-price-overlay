@@ -109,7 +109,7 @@ async function alterarLiga(liga: string): Promise<void> {
     gap: 2px;
     padding: 18px 14px 14px;
     border-right: 1px solid var(--borda);
-    background: #0f1014;
+    background: var(--fundo-lateral);
     overflow-y: auto;
 }
 

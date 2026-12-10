@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { ENDERECO_REPOSITORIO } from '@compartilhado/app'
 import { CONFIGURACOES_PADRAO, type Atalho, type Configuracoes, type LigasDoJogo } from '@compartilhado/configuracoes'
 import type { EstadoAtualizacao, Sobre } from '@compartilhado/ipc'
-import { NOME_JOGO, type Jogo } from '@compartilhado/jogo'
+import { JOGOS, NOME_JOGO, type Jogo } from '@compartilhado/jogo'
 import { paraIpc } from '../formatacao'
 import Icone from '../componentes/Icone.vue'
 
 // Avisa o App para recarregar liga e câmbio depois de salvar.
 const emit = defineEmits<{ salvo: [] }>()
-
-const JOGOS: Jogo[] = ['poe1', 'poe2']
-const REPOSITORIO = 'https://github.com/paiineli/poe-price-overlay'
 
 const TEXTO_ATUALIZACAO: Record<EstadoAtualizacao, string> = {
     desligada: 'atualização manual',
@@ -103,13 +101,12 @@ async function salvar(): Promise<void> {
 }
 
 function abrirRepositorio(): void {
-    window.overlay.abrirLink(REPOSITORIO)
+    window.overlay.abrirLink(ENDERECO_REPOSITORIO)
 }
 
 function instalarAtualizacao(): void {
     window.overlay.instalarAtualizacao()
 }
-
 </script>
 
 <template>

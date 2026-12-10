@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { BrowserWindow } from 'electron'
 import { Canal, type ProgressoAtualizacao } from '@compartilhado/ipc'
-import { caminhoRecurso } from './recursos'
+import { caminhoRecurso, COR_FUNDO } from './recursos'
 
 let janela: BrowserWindow | null = null
 // Progresso que chega antes da tela carregar fica guardado e vai assim que ela abrir.
@@ -24,7 +24,7 @@ export function mostrarProgressoAtualizacao(progresso: ProgressoAtualizacao): vo
         fullscreenable: false,
         show: false,
         center: true,
-        backgroundColor: '#0c0d10',
+        backgroundColor: COR_FUNDO,
         title: 'PoE Price Overlay',
         icon: caminhoRecurso('icon.png'),
         webPreferences: {

@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { NOME_JOGO, type Jogo } from '@compartilhado/jogo'
+import { JOGOS, NOME_JOGO, type Jogo } from '@compartilhado/jogo'
 import { escolherExibicao } from '@compartilhado/ninja'
 import { carregarMercado, estado } from '../estado'
 import { formatarQuantia, formatarValor, siglaMoeda } from '../formatacao'
 
 const props = defineProps<{ jogoInicial: Jogo }>()
-
-const JOGOS: Jogo[] = ['poe1', 'poe2']
 
 const jogo = ref<Jogo>(props.jogoInicial)
 watch(() => props.jogoInicial, (novo) => (jogo.value = novo))

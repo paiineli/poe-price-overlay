@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, screen } from 'electron'
-import { caminhoRecurso } from './recursos'
+import { caminhoRecurso, COR_FUNDO } from './recursos'
 
 const LARGURA_PADRAO = 1180
 const ALTURA_PADRAO = 740
@@ -23,7 +23,7 @@ export function criarJanelaPrincipal(): void {
         minHeight: ALTURA_MINIMA,
         show: false,
         frame: false,
-        backgroundColor: '#0c0d10',
+        backgroundColor: COR_FUNDO,
         title: 'PoE Price Overlay',
         icon: caminhoRecurso('icon.png'),
         webPreferences: {

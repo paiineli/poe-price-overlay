@@ -1,6 +1,6 @@
-import { app } from 'electron'
 import type { Jogo } from '@compartilhado/jogo'
 import type { ConsultaTrade, SituacaoLimite } from '@compartilhado/trade'
+import { agenteUsuario } from '../agente-usuario'
 import { LimiteRequisicoes } from './limite-requisicoes'
 
 const ENDERECO_API: Record<Jogo, string> = {
@@ -74,8 +74,7 @@ async function requisitar<T>(limite: LimiteRequisicoes, endereco: string, opcoes
     try {
         resposta = await fetch(endereco, {
             ...opcoes,
-            // A GGG pede um User-Agent que identifique a ferramenta de terceiro.
-            headers: { ...opcoes.headers, 'User-Agent': `poe-price-overlay/${app.getVersion()} (+https://github.com/paiineli/poe-price-overlay)` }
+            headers: { ...opcoes.headers, 'User-Agent': agenteUsuario() }
         })
     } catch {
         // O fetch só lança aqui por falha de rede, resposta com erro HTTP volta normalmente.

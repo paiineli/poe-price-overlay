@@ -1,7 +1,7 @@
-import { app } from 'electron'
 import type { Item } from '@compartilhado/item'
 import type { Jogo } from '@compartilhado/jogo'
 import { cambioDoDia, cotar, cotarPorNome, montarTabela, type CotacaoNinja, type Mercado, type RespostaNinja, type TabelaNinja } from '@compartilhado/ninja'
+import { agenteUsuario } from '../agente-usuario'
 
 const ENDERECO: Record<Jogo, string> = {
     poe1: 'https://poe.ninja/poe1/api/economy/exchange/current/overview',
@@ -127,7 +127,7 @@ async function carregarTabela(jogo: Jogo, liga: string): Promise<TabelaNinja> {
 async function buscarCategoria(jogo: Jogo, liga: string, categoria: string): Promise<RespostaNinja> {
     const endereco = `${ENDERECO[jogo]}?league=${encodeURIComponent(liga)}&type=${categoria}`
     const resposta = await fetch(endereco, {
-        headers: { 'User-Agent': `poe-price-overlay/${app.getVersion()} (+https://github.com/paiineli/poe-price-overlay)` }
+        headers: { 'User-Agent': agenteUsuario() }
     })
     if (!resposta.ok) throw new Error(`poe.ninja respondeu ${resposta.status} em ${categoria}.`)
     return (await resposta.json()) as RespostaNinja

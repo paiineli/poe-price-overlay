@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { ENDERECO_REPOSITORIO } from '@compartilhado/app'
 import Icone from './Icone.vue'
-
-const REPOSITORIO = 'https://github.com/paiineli/poe-price-overlay'
 
 const versao = ref('')
 
@@ -11,7 +10,7 @@ onMounted(async () => {
 })
 
 function abrirRepositorio(): void {
-    window.overlay.abrirLink(REPOSITORIO)
+    window.overlay.abrirLink(ENDERECO_REPOSITORIO)
 }
 </script>
 
