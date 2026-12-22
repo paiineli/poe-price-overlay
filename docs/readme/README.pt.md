@@ -8,6 +8,7 @@
   <img src="https://img.shields.io/badge/Vue_3-08C?style=flat&logo=vuedotjs&logoColor=white" alt="Vue 3" />
   <img src="https://img.shields.io/badge/Windows-4493F8?style=flat-square" alt="Plataforma: Windows" />
   <img src="https://img.shields.io/badge/Path_of_Exile-1_%26_2-4493F8?style=flat-square" alt="Path of Exile 1 e 2" />
+  <img src="https://img.shields.io/badge/Licen%C3%A7a-MIT-2EA043?style=flat-square" alt="Licença: MIT" />
 </p>
 
 <p align="center">
@@ -140,6 +141,10 @@ npm run dist        # instalador em release/
 ```
 
 Sem o jogo aberto, o menu da bandeja tem um item de exemplo para cada jogo. `EXEMPLO_AO_ABRIR=poe1-moeda npm run dev` abre um na subida (`poe1-raro`, `poe1-avancado`, `poe1-moeda`, `poe2-raro`, `poe2-moeda`), ou uma página (`bulk`, `moedas`, `historico`, `configuracoes`). Uma tag `v*` enviada ao GitHub gera o instalador no Actions e publica o release.
+
+## Licença
+
+[MIT](../../LICENSE). As fontes Inter e Bricolage Grotesque, que vão junto, seguem a licença delas, a SIL Open Font License.
 
 <p align="center">
   <sub>Sem vínculo com a Grinding Gear Games nem aprovação dela.</sub>

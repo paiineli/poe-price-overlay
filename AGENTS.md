@@ -10,7 +10,7 @@
 - No inline CSS or JS. Styles live in each component's `<style scoped>`, shared ones in `src/renderer/src/estilos/`, colors as tokens in `tokens.css`.
 - Avoid comments. Only when code does not describe; 1 line, why not how.
 - Tests are the exception. Prove a change by running it. Every item reader bug still becomes a copied item in `test/itens/<jogo>/` and a case in `test/ler-item.test.ts`.
-- No license files.
+- MIT license, in `LICENSE`.
 - Naming: `kebab-case.ts`, Vue components `PascalCase.vue`, camelCase functions, PascalCase types, UPPER_SNAKE module constants.
 - Domain rules (item reader, trade, poe.ninja, settings, release) are in `docs/regras.md`. Read it before touching those areas.
 

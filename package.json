@@ -5,6 +5,7 @@
   "description": "price check overlay for path of exile 1 and 2.",
   "private": true,
   "author": "paiineli",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/paiineli/poe-price-overlay.git"

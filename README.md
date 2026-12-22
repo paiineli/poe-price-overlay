@@ -8,6 +8,7 @@
   <img src="https://img.shields.io/badge/Vue_3-08C?style=flat&logo=vuedotjs&logoColor=white" alt="Vue 3" />
   <img src="https://img.shields.io/badge/Windows-4493F8?style=flat-square" alt="Platform: Windows" />
   <img src="https://img.shields.io/badge/Path_of_Exile-1_%26_2-4493F8?style=flat-square" alt="Path of Exile 1 and 2" />
+  <img src="https://img.shields.io/badge/License-MIT-2EA043?style=flat-square" alt="License: MIT" />
 </p>
 
 <p align="center">
@@ -140,6 +141,10 @@ npm run dist        # installer in release/
 ```
 
 Without the game open, the tray menu has a sample item for each game. `EXEMPLO_AO_ABRIR=poe1-moeda npm run dev` opens one on start (`poe1-raro`, `poe1-avancado`, `poe1-moeda`, `poe2-raro`, `poe2-moeda`), or a page (`bulk`, `moedas`, `historico`, `configuracoes`). A pushed `v*` tag builds the installer on GitHub Actions and publishes the release.
+
+## License
+
+[MIT](LICENSE). The bundled Inter and Bricolage Grotesque fonts keep their own license, the SIL Open Font License.
 
 <p align="center">
   <sub>Not affiliated with or endorsed by Grinding Gear Games.</sub>
